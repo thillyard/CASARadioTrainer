@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.7.6" />
+  <meta name="app-version" content="v2.7.7" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v2.7.6) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v2.7.7) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.7.6</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.7.7</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1211,7 +1211,7 @@
 
   <!-- Version & Reference Footer -->
   <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
-    <div id="footerVersionText">CASA Radio Stack v2.7.6 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <div id="footerVersionText">CASA Radio Stack v2.7.7 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
     <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
   </footer>
 
@@ -1524,7 +1524,68 @@
         }
         result.push(w);
       }
-      return result.join(' ');
+      let joined = result.join(' ');
+      // Context-aware positional correction using the active scenario's aerodrome name
+      const activeLoc = (typeof getActiveScenario === 'function' && getActiveScenario()?.locationWord)
+        ? getActiveScenario().locationWord.toLowerCase().trim()
+        : '';
+      if (activeLoc) {
+        const locFirst = activeLoc.split(' ')[0];
+        const locPh = phoneticSkeleton(locFirst);
+        // 1) Words immediately before "traffic" at the opening (e.g. "old finger traffic" -> "aldinga traffic")
+        joined = joined.replace(/^([a-z]+(?:\s+[a-z]+){0,2})\s+traffic\b/i, (m, prefix) => {
+          const cleanPref = prefix.replace(/\s+/g, '');
+          const prefPh = phoneticSkeleton(cleanPref);
+          const near = editDistance(cleanPref, activeLoc.replace(/\s+/g, '')) <= 4
+            || editDistance(prefPh, locPh) <= 2
+            || (locFirst.length >= 6 && cleanPref.length >= 4 && cleanPref.slice(-4) === locFirst.slice(-4))
+            || (locFirst.length >= 6 && prefPh.length >= 3 && prefPh.slice(-3) === locPh.slice(-3));
+          return near ? `${activeLoc} traffic` : m;
+        });
+        // 2) Trailing 1-2 words at the end of a CTAF broadcast
+        const tailWords = joined.split(' ');
+        if (tailWords.length >= 3) {
+          const last1 = tailWords[tailWords.length - 1];
+          const last2 = tailWords[tailWords.length - 2] + last1;
+          const locNoSpace = activeLoc.replace(/\s+/g, '');
+          const nearLast1 = last1.length >= 4 && (
+            editDistance(last1, locFirst) <= 3
+            || editDistance(phoneticSkeleton(last1), locPh) <= 2
+            || (locFirst.length >= 6 && last1.slice(-3) === locFirst.slice(-3))
+          );
+          const nearLast2 = tailWords.length >= 4 && (
+            editDistance(last2, locNoSpace) <= 3
+            || editDistance(phoneticSkeleton(last2), phoneticSkeleton(locNoSpace)) <= 2
+          );
+          if (!last1.includes(locFirst) && nearLast1 && !/^(full|stop|go|around|circuit|inbound|base|final|downwind|west|east|north|south|zero|one|two|three|four|five|six|seven|eight|niner|thousand|hundred|feet|knots|left|right)$/.test(last1)) {
+            tailWords[tailWords.length - 1] = activeLoc;
+            joined = tailWords.join(' ');
+          } else if (!joined.endsWith(activeLoc) && nearLast2) {
+            tailWords.splice(tailWords.length - 2, 2, activeLoc);
+            joined = tailWords.join(' ');
+          }
+        }
+      }
+      return joined.replace(/\s+/g, ' ').trim();
+    }
+
+    function matchesLocationLoose(segment, locWord) {
+      if (!segment || !locWord) return false;
+      const locClean = locWord.toLowerCase().trim();
+      const locFirst = locClean.split(' ')[0];
+      if (segment.includes(locClean) || segment.includes(locFirst)) return true;
+      const locPh = phoneticSkeleton(locFirst);
+      const tokens = segment.split(' ').filter(Boolean);
+      for (let i = 0; i < tokens.length; i++) {
+        const w = tokens[i];
+        if (w.length >= 4 && (editDistance(w, locFirst) <= 3 || editDistance(phoneticSkeleton(w), locPh) <= 2)) return true;
+        if (i + 1 < tokens.length) {
+          const pair = w + tokens[i + 1];
+          const targetPair = locClean.replace(/\s+/g, '');
+          if (editDistance(pair, targetPair) <= 3 || editDistance(phoneticSkeleton(pair), phoneticSkeleton(targetPair)) <= 2) return true;
+        }
+      }
+      return false;
     }
 
     // Converts STT numeric formats (e.g. "2/1", "21L", "127.15", "3,500", "1018") into spoken aviation words
@@ -3660,7 +3721,7 @@
         }
         const cleaned = combined.replace(/\s+/g, ' ').trim();
         if (cleaned) {
-          input.value = convertDigitsToAviationWords(cleaned);
+          input.value = applyAviationSttCorrections(convertDigitsToAviationWords(cleaned));
           lastTxFromVoice = true;
           setMicDiag('HEARING', 'green');
         }
@@ -3886,13 +3947,13 @@
       // 2b. Structure & Sequencing (10 pts)
       let structPts = 10;
       const firstHalf = words.slice(0, Math.max(4, Math.ceil(wordCount * 0.45))).join(' ');
-      if (scenario.isCtaf && !firstHalf.includes(scenario.locationWord.split(' ')[0])) {
+      if (scenario.isCtaf && !matchesLocationLoose(firstHalf, scenario.locationWord)) {
         structPts -= 4;
         flags.push({ type: 'warn', title: 'Opening sequence', detail: `Open CTAF broadcasts with "${scenario.station}".` });
       }
       if (scenario.isCtaf && wordCount > 5) {
         const lastWords = words.slice(-3).join(' ');
-        if (!lastWords.includes(scenario.locationWord.split(' ')[0])) {
+        if (!matchesLocationLoose(lastWords, scenario.locationWord)) {
           structPts -= 3;
           flags.push({ type: 'warn', title: 'Repeat location at end', detail: `CASA CTAF procedure repeats "${scenario.station.replace(' Traffic', '')}" at the end of the broadcast.` });
         }
@@ -5463,11 +5524,12 @@
 
     // ================= APP VERSION & CHANGELOG =================
     const APP_VERSION = {
-      version: 'v2.7.6',
+      version: 'v2.7.7',
       buildDate: '2026-12-28',
       ersaRef: 'ERSA 26 NOV 2026',
       casaRef: 'AC 91-35 v1.1',
       changelog: [
+        { ver: 'v2.7.7', date: '2026-12-28', notes: 'Added real-time context-aware place-name correction before "traffic" and at CTAF closings, plus relaxed matchesLocationLoose() scoring.' },
         { ver: 'v2.7.6', date: '2026-12-28', notes: 'Converted live STT numbers and slash-formatted runways (e.g. 2/1, 21L, 127.15, 3,500, 1018) directly into spoken aviation words.' },
         { ver: 'v2.7.5', date: '2026-12-28', notes: 'Boosted VHF squelch bursts, AFRU tone, and PTT press/release clicks; restored missing PTT-press click in startRecording().' },
         { ver: 'v2.7.4', date: '2026-12-28', notes: 'Displayed scenario-specific ATIS/AWIS frequencies in the scenario list, briefing header, and ATIS/AWIS standby badge (hidden in Exam Mode).' },
