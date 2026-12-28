@@ -2595,6 +2595,15 @@
       analyser = null;
       drawIdleMeter();
       updatePttUi(false);
+
+      // Auto-score as soon as the user stops/releases PTT (short delay lets final SpeechRecognition result arrive)
+      if (playBeep && typeof window.scoreCurrentCall === 'function') {
+        clearTimeout(window._autoScoreTimer);
+        window._autoScoreTimer = setTimeout(() => {
+          const val = (document.getElementById('transcriptInput')?.value || '').trim();
+          if (val) window.scoreCurrentCall(true);
+        }, 350);
+      }
     }
 
     function updatePttUi(recording) {
@@ -3761,12 +3770,11 @@
         txDurationSec = 0;
       });
 
-      // Score button
-      document.getElementById('scoreBtn').addEventListener('click', () => {
-        if (isRecording) stopRecording(true);
+      // Score helper (shared by Score Call button & auto-score on PTT stop)
+      window.scoreCurrentCall = (silentIfEmpty = false) => {
         const text = document.getElementById('transcriptInput').value.trim();
         if (!text) {
-          showToast('Speak or type a transmission before scoring.');
+          if (!silentIfEmpty) showToast('Speak or type a transmission before scoring.');
           return;
         }
         const scenario = getActiveScenario();
@@ -3786,6 +3794,12 @@
         saveStorage();
         renderScenarioList();
         renderHistoryView();
+      };
+
+      // Score button
+      document.getElementById('scoreBtn').addEventListener('click', () => {
+        if (isRecording) stopRecording(false);
+        window.scoreCurrentCall(false);
       });
 
       // Retry & Next buttons
