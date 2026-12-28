@@ -1,9 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+<!--
+  =====================================================================
+  CASA Radio Stack — CPL Radiotelephony Trainer
+  Version : v2.6.0
+  Build   : 2026-12-28
+  Ref     : CASA Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4
+  AIRAC   : ERSA 26 NOV 2026
+  ---------------------------------------------------------------------
+  Changelog:
+    v2.6.0 (2026-12-28) — Added HTML metadata, header/footer version
+                          badge, Settings build line & changelog modal;
+                          fixed voice STT phonetic callsign collapse.
+    v2.5.0 (2026-12-28) — Added 4 CTAF departure scenarios (34 total)
+                          and 6 CTAF/Class G scenarios incl. Gawler
+                          & Whyalla AWIS (133.325).
+    v2.4.0 (2026-12-28) — Fixed Spacebar PTT hold-and-release capture
+                          handling and auto-scoring.
+    v2.3.0 (2026-12-27) — Added ATC / traffic responses for all
+                          scenarios; hardened escaping & localStorage.
+    v2.2.0 (2026-12-27) — Cockpit avionics UI, ATIS/AWIS simulator,
+                          SSR transponder, tactical MFD & Exam Mode.
+  =====================================================================
+-->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CASA CPL Radiotelephony Trainer — Australian Commercial Radio Practice</title>
+  <meta name="app-version" content="v2.6.2" />
+  <meta name="app-build" content="2026-12-28" />
+  <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
+  <meta name="casa-ref" content="AC 91-35 v1.1" />
+  <title>CASA CPL Radiotelephony Trainer (v2.6.2) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -204,48 +231,56 @@
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/90">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 md:py-0 md:h-16 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3">
+      <!-- Line 1 (Mobile) / Left (Desktop): Brand & Version -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
-          <i data-lucide="radio" class="w-5 h-5 text-sky-400"></i>
+        <div class="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="radio" class="w-4 h-4 md:w-5 md:h-5 text-sky-400"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.2</button>
+          </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shrink-0" aria-label="Main navigation">
-        <button data-tab="practice" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-500/30">
-          <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-          <span>Practice</span>
-        </button>
-        <button data-tab="history" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
-          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
-          <span>History</span>
-          <span id="historyBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
-        </button>
-        <button data-tab="reference" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
-          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Reference</span>
-          <span class="sm:hidden">Ref</span>
-        </button>
-      </nav>
+      <!-- Line 2 (Mobile) / Right (Desktop): Primary Controls -->
+      <div class="flex items-center justify-between md:justify-end gap-2 w-full md:w-auto">
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shrink-0" aria-label="Main navigation">
+          <button data-tab="practice" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-500/30">
+            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+            <span>Practice</span>
+          </button>
+          <button data-tab="history" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+            <span>History</span>
+            <span id="historyBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
+          </button>
+          <button data-tab="reference" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Reference</span>
+            <span class="sm:hidden">Ref</span>
+          </button>
+        </nav>
 
-      <!-- CPL Exam Mode Toggle -->
-      <button id="examModeBtn" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 text-xs font-medium transition-colors shrink-0" title="Hide model-call hints until after scoring">
-        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400" id="examModeIcon"></i>
-        <span id="examModeLabel">Exam Mode</span>
-      </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- CPL Exam Mode Toggle -->
+          <button id="examModeBtn" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 text-xs font-medium transition-colors shrink-0" title="Hide model-call hints until after scoring">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400" id="examModeIcon"></i>
+            <span id="examModeLabel">Exam Mode</span>
+          </button>
 
-      <!-- Aircraft / Callsign Settings Button -->
-      <button id="openSettingsBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 transition-colors text-xs sm:text-sm shrink-0" title="Configure aircraft callsign & radio settings">
-        <i data-lucide="plane" class="w-3.5 h-3.5 text-amber-400"></i>
-        <span id="headerCallsign" class="font-mono font-semibold text-amber-300">VH-SPT</span>
-        <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-400 hidden sm:inline"></i>
-      </button>
+          <!-- Aircraft / Callsign Settings Button -->
+          <button id="openSettingsBtn" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 transition-colors text-xs sm:text-sm shrink-0" title="Configure aircraft callsign & radio settings">
+            <i data-lucide="plane" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="headerCallsign" class="font-mono font-semibold text-amber-300">VH-SPT</span>
+            <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-400 hidden sm:inline"></i>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -417,6 +452,22 @@
                 <div id="techniqueFlags" class="space-y-2 pt-1"></div>
               </div>
 
+              <!-- Realistic ATC / Other Traffic Response -->
+              <div id="atcReplyBox" class="rounded-xl bg-amber-500/10 border border-amber-500/35 p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="atcReplySpeaker" class="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                    <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                    ATC / Traffic Response
+                  </span>
+                  <button id="playAtcReplyBtn" type="button" class="text-xs text-amber-300 hover:text-amber-200 font-medium flex items-center gap-1">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                    Play Reply
+                  </button>
+                </div>
+                <p id="atcReplyText" class="text-sm font-mono text-amber-100 leading-relaxed"></p>
+                <p id="atcReplyNote" class="text-xs text-amber-200/75"></p>
+              </div>
+
               <!-- Model Call Comparison -->
               <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-2">
                 <div class="flex items-center justify-between gap-2">
@@ -534,6 +585,7 @@
                 <button id="atisStationYppf" type="button" class="atis-stn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-300">YPPF</button>
                 <button id="atisStationYpad" type="button" class="atis-stn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-slate-200">YPAD</button>
                 <button id="atisStationYksc" type="button" class="atis-stn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-slate-200">YKSC</button>
+                <button id="atisStationYwha" type="button" class="atis-stn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-slate-200">YWHA</button>
               </div>
             </div>
 
@@ -849,6 +901,22 @@
                   <td class="px-3 py-2.5 text-xs text-slate-300">01/19 (1815 m asphalt), 06/24 (1134 m), 15/33 (1384 m asphalt)</td>
                   <td class="px-3 py-2.5 text-right font-mono">24 ft</td>
                 </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-semibold">Gawler <span class="font-mono text-sky-400">YGAW</span></td>
+                  <td class="px-3 py-2.5">Class G (Gliding)</td>
+                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF 126.55</td>
+                  <td class="px-3 py-2.5 font-mono text-slate-400">FIA 130.45 · D204/205/206</td>
+                  <td class="px-3 py-2.5 text-xs text-slate-300">05/23 (1515 m), 13/31 (1515 m) · heavy gliding ops</td>
+                  <td class="px-3 py-2.5 text-right font-mono">165 ft</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-semibold">Whyalla <span class="font-mono text-sky-400">YWHA</span></td>
+                  <td class="px-3 py-2.5">Class G / Certified</td>
+                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF 126.90</td>
+                  <td class="px-3 py-2.5 font-mono text-slate-400">FIA 123.90 · AWIS 133.325</td>
+                  <td class="px-3 py-2.5 text-xs text-slate-300">05/23 (1470 m), 17/35 (1836 m)</td>
+                  <td class="px-3 py-2.5 text-right font-mono">41 ft</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -983,6 +1051,12 @@
 
   </main>
 
+  <!-- Version & Reference Footer -->
+  <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
+    <div id="footerVersionText">CASA Radio Stack v2.6.2 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
+  </footer>
+
   <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="glass-panel w-full max-w-md rounded-2xl border border-slate-700 p-5 space-y-4 shadow-2xl">
@@ -1053,10 +1127,27 @@
           <input id="cfgSfx" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded" />
         </label>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+        <span id="settingsVersionText" class="text-[10px] font-mono text-slate-500">v2.6.0 · Build 2026-12-28</span>
+        <div class="flex gap-2">
         <button id="cancelSettingsBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">Cancel</button>
         <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Save Settings</button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Changelog / Version Modal -->
+  <div id="changelogModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-panel w-full max-w-lg rounded-2xl border border-slate-700 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-amber-300 font-mono">Version &amp; Changelog</h3>
+          <p id="changelogMetaLine" class="text-[11px] font-mono text-slate-400">v2.6.0 · Build 2026-12-28 · ERSA 26 NOV 2026</p>
+        </div>
+        <button id="closeChangelogBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">Close</button>
+      </div>
+      <div id="changelogList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
     </div>
   </div>
 
@@ -1166,14 +1257,28 @@
       const cleanCs = cs.toUpperCase().replace(/[^A-Z0-9]/g, '');
       const letters = cleanCs.split('').filter(c => /[A-Z]/.test(c));
       if (!letters.length) return true;
+      const altMap = {
+        A: ['alpha', 'alfa'],
+        J: ['juliett', 'juliet'],
+        W: ['whiskey', 'whisky'],
+        X: ['xray', 'x ray', 'x-ray'],
+      };
       let phoneticHits = 0;
       letters.forEach(l => {
-        const word = PHONETIC_MAP[l].toLowerCase().replace('-', '');
-        if (norm.includes(word) || (l === 'X' && (norm.includes('x ray') || norm.includes('x-ray')))) {
+        const primary = PHONETIC_MAP[l].toLowerCase().replace('-', '');
+        const variants = altMap[l] || [primary];
+        if (variants.some(v => norm.includes(v))) {
           phoneticHits++;
         }
       });
       return phoneticHits >= Math.max(2, Math.floor(letters.length * 0.6));
+    }
+
+    function callsignLooksSttCollapsed(raw, cs) {
+      const cleanCs = cs.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const cleanSuffix = cleanCs.slice(-3);
+      const compact = extractAlphaNumericStream(raw);
+      return (cleanCs && compact.includes(cleanCs)) || (cleanSuffix.length >= 3 && compact.includes(cleanSuffix));
     }
 
     // ================= VERIFIED SCENARIO LIBRARY =================
@@ -1916,6 +2021,331 @@
           allowSuffix: false,
         },
         {
+          id: 'YGAW-GLIDER-INB',
+          category: 'CTAF',
+          difficulty: 'RPL',
+          ref: 'AC 91-35 · Gliding AD',
+          aerodrome: 'Gawler (YGAW)',
+          freq: '126.55',
+          station: 'Gawler Traffic',
+          title: 'Gawler — Inbound (Glider Ops)',
+          brief: `Approaching Gawler from the east, you are 10 NM east at 2,500 ft estimating arrival at time 24. Gliding danger areas D204/D205/D206 are active. Make your inbound broadcast on 126.55 for Runway 05 and maintain a sharp lookout for gliders and aerotows.`,
+          meta: [
+            { label: 'Position', value: '10 NM E YGAW' },
+            { label: 'Altitude', value: '2,500 ft' },
+            { label: 'Estimate', value: 'Time 24 · RWY 05' },
+            { label: 'Hazard', value: 'Gliding / Aerotow' },
+          ],
+          isCtaf: true,
+          locationWord: 'gawler',
+          minWords: 14,
+          maxWords: 34,
+          modelCall: `Gawler Traffic, ${acType} ${csPh}, one zero miles east of Gawler, two thousand five hundred, inbound, estimating Gawler time two four for runway zero five, Gawler.`,
+          modelNote: 'State position, altitude, inbound estimate, and intended runway clearly — gliding traffic often operates silently or on aerotow.',
+          checks: [
+            { label: 'Opening: "Gawler Traffic"', weight: 10, eval: (n) => /gawler\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Position (10 NM E)', weight: 8, eval: (n) => /(10|ten|one zero)\s*(nautical\s*)?miles?/.test(n) && /east/.test(n) ? 1 : (/east/.test(n) ? 0.5 : 0) },
+            { label: 'Altitude (2,500 ft)', weight: 7, eval: (n) => /(2500|two\s*(thousand\s*)?five|two\s*five\s*hundred)/.test(n) ? 1 : 0 },
+            { label: 'Inbound / Estimate (24)', weight: 8, eval: (n) => /inbound/.test(n) && /(24|two four|twenty four)/.test(n) ? 1 : (/inbound/.test(n) ? 0.6 : 0) },
+            { label: 'Runway 05', weight: 5, eval: (n) => /(runway|rwy)?\s*(05|zero five|five)/.test(n) ? 1 : 0 },
+            { label: 'Closing: "Gawler"', weight: 4, eval: (n) => /gawler\s*$/.test(n) ? 1 : (countMatches(n, /gawler/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'YGWA-CROSSWIND',
+          category: 'CTAF',
+          difficulty: 'RPL',
+          ref: 'ERSA · No Mid-Field Crosswind',
+          aerodrome: 'Goolwa (YGWA)',
+          freq: '126.95',
+          station: 'Goolwa Traffic',
+          title: 'Goolwa — Circuit Join RWY 01 (RH)',
+          brief: `You are joining the circuit at Goolwa for Runway 01, which has right-hand circuits (and ERSA states no mid-field crosswind). Turning onto right-hand crosswind at 1,100 ft for a touch-and-go on Runway 01, broadcast your call on 126.95.`,
+          meta: [
+            { label: 'Position', value: 'Right Crosswind' },
+            { label: 'Runway', value: '01 (RH Circuit)' },
+            { label: 'Altitude', value: '1,100 ft' },
+            { label: 'Intention', value: 'Touch-and-Go' },
+          ],
+          isCtaf: true,
+          locationWord: 'goolwa',
+          minWords: 12,
+          maxWords: 30,
+          modelCall: `Goolwa Traffic, ${acType} ${csPh}, turning right crosswind runway zero one for touch and go, Goolwa.`,
+          modelNote: 'Always announce right-hand circuit direction when non-standard; note Goolwa prohibits mid-field crosswind joins.',
+          checks: [
+            { label: 'Opening: "Goolwa Traffic"', weight: 10, eval: (n) => /goolwa\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Right Crosswind', weight: 10, eval: (n) => /right/.test(n) && /crosswind/.test(n) ? 1 : (/crosswind/.test(n) ? 0.5 : 0) },
+            { label: 'Runway 01', weight: 8, eval: (n) => /(runway|rwy)?\s*(01|zero one|one)/.test(n) ? 1 : 0 },
+            { label: 'Touch and Go', weight: 8, eval: (n) => /touch\s+and\s+go/.test(n) ? 1 : 0 },
+            { label: 'Closing: "Goolwa"', weight: 6, eval: (n) => /goolwa\s*$/.test(n) ? 1 : (countMatches(n, /goolwa/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'YPPF-AH-CTAF',
+          category: 'CTAF',
+          difficulty: 'CPL',
+          ref: 'ERSA · Parafield After-Hours',
+          aerodrome: 'Parafield (YPPF)',
+          freq: '118.70',
+          station: 'Parafield Traffic',
+          title: 'Parafield — After-Hours CTAF (AFRU)',
+          brief: `Parafield Tower has closed for the evening and the airspace is now Class G with CTAF/AFRU on 118.7. You are 10 NM northeast at 2,500 ft estimating Parafield at time 16. Outside tower hours, preferred Runway 21R uses right-hand circuits. Make your inbound broadcast.`,
+          meta: [
+            { label: 'Airspace', value: 'Class G (TWR Closed)' },
+            { label: 'Position', value: '10 NM NE · 2,500 ft' },
+            { label: 'Preferred RWY', value: '21R (RH Circuit)' },
+            { label: 'CTAF / AFRU', value: '118.70 MHz' },
+          ],
+          isCtaf: true,
+          locationWord: 'parafield',
+          minWords: 14,
+          maxWords: 34,
+          modelCall: `Parafield Traffic, ${acType} ${csPh}, one zero miles north-east of Parafield, two thousand five hundred, inbound, estimating Parafield time one six, runway two one right, Parafield.`,
+          modelNote: 'Listen for the AFRU beep-back or voice confirmation after releasing PTT to verify you are on the correct CTAF.',
+          checks: [
+            { label: 'Opening: "Parafield Traffic"', weight: 10, eval: (n) => /parafield\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Position (10 NM NE)', weight: 8, eval: (n) => /(10|ten|one zero)/.test(n) && /(north\s*east|ne)/.test(n) ? 1 : (/(north\s*east|ne)/.test(n) ? 0.5 : 0) },
+            { label: 'Inbound / Estimate (16)', weight: 8, eval: (n) => /inbound/.test(n) && /(16|one six|sixteen)/.test(n) ? 1 : (/inbound/.test(n) ? 0.6 : 0) },
+            { label: 'Runway 21R', weight: 8, eval: (n) => /(21|two one)\s*(r|right)/.test(n) ? 1 : (/(21|two one)/.test(n) ? 0.5 : 0) },
+            { label: 'Closing: "Parafield"', weight: 6, eval: (n) => /parafield\s*$/.test(n) ? 1 : (countMatches(n, /parafield/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'YWHA-AWIS-DEP',
+          category: 'CTAF',
+          difficulty: 'CPL',
+          ref: 'AC 91-35 · Certified AD',
+          aerodrome: 'Whyalla (YWHA)',
+          freq: '126.90',
+          station: 'Whyalla Traffic',
+          title: 'Whyalla — Taxi & Departure (AWIS)',
+          brief: `Starting up at Whyalla (certified aerodrome) for a flight to Port Pirie at 4,500 ft. Tune Whyalla AWIS on 133.325 to copy weather first, then make your taxi broadcast on Whyalla CTAF 126.90 for Runway 17 departing south-east.`,
+          meta: [
+            { label: 'Runway', value: '17 (1836 m)' },
+            { label: 'Departure', value: 'South-East · 4,500 ft' },
+            { label: 'AWIS', value: '133.325 MHz' },
+            { label: 'CTAF', value: '126.90 MHz' },
+          ],
+          isCtaf: true,
+          locationWord: 'whyalla',
+          minWords: 13,
+          maxWords: 32,
+          modelCall: `Whyalla Traffic, ${acType} ${csPh}, taxiing for runway one seven, departing to the south-east, climbing to four thousand five hundred, Whyalla.`,
+          modelNote: 'Copy AWIS on 133.325 before calling taxi; mention departure track and planned level for en route separation awareness.',
+          checks: [
+            { label: 'Opening: "Whyalla Traffic"', weight: 10, eval: (n) => /whyalla\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Action: Taxiing', weight: 8, eval: (n) => /tax(i|y)/.test(n) ? 1 : 0 },
+            { label: 'Runway 17', weight: 8, eval: (n) => /(runway|rwy)?\s*(17|one seven|seventeen)/.test(n) ? 1 : 0 },
+            { label: 'Departure SE / 4,500 ft', weight: 10, eval: (n) => /(south\s*east|se)/.test(n) && /(4500|four\s*(thousand\s*)?five|four\s*five)/.test(n) ? 1 : (/(south\s*east|se|4500|port pirie)/.test(n) ? 0.5 : 0) },
+            { label: 'Closing: "Whyalla"', weight: 6, eval: (n) => /whyalla\s*$/.test(n) ? 1 : (countMatches(n, /whyalla/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'FIA-TRAFFIC-CONFLICT',
+          category: 'En Route',
+          difficulty: 'CPL',
+          ref: 'AC 91-35 · Class G Traffic',
+          aerodrome: 'Adelaide Centre',
+          freq: '130.45',
+          station: 'Adelaide Centre',
+          title: 'Class G — Traffic Information Response',
+          brief: `You are flying VFR in Class G east of the Mount Lofty Ranges at 4,500 ft on Adelaide Centre 130.45. Centre passes traffic information about a Caravan descending opposite direction. Acknowledge the call, state traffic not sighted (looking out), and confirm maintaining 4,500 ft.`,
+          incomingAtc: `${csPh}, traffic is a Cessna Caravan, one two o'clock, six miles, opposite direction, passing five thousand on descent.`,
+          meta: [
+            { label: 'Traffic', value: 'C208 · 12 o’clock · 6 NM' },
+            { label: 'Level', value: 'Maintaining 4,500 ft' },
+            { label: 'Response', value: 'Not Sighted / Looking' },
+            { label: 'Frequency', value: '130.45 MHz' },
+          ],
+          isCtaf: false,
+          minWords: 7,
+          maxWords: 22,
+          modelCall: `Traffic not sighted, looking out, maintaining four thousand five hundred, ${csPh}.`,
+          modelNote: 'In Class G, pilots remain responsible for separation — acknowledge promptly and report immediately once you become visual.',
+          checks: [
+            { label: 'Not sighted / Looking out', weight: 16, eval: (n) => /(not\s+sighted|negative\s+contact|no\s+contact|looking)/.test(n) ? 1 : 0 },
+            { label: 'Maintaining 4,500 ft', weight: 12, eval: (n) => /(4500|four\s*(thousand\s*)?five|four\s*five\s*hundred)/.test(n) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Concise acknowledgement', weight: 10, eval: (n) => n.split(/\s+/).length <= 22 ? 1 : 0.6 },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'FIA-RADIO-CHECK',
+          category: 'En Route',
+          difficulty: 'RPL',
+          ref: 'AIP GEN 3.4 · Radio Check',
+          aerodrome: 'Adelaide Centre',
+          freq: '130.45',
+          station: 'Adelaide Centre',
+          title: 'Class G — Radio Check & Area QNH',
+          brief: `You have just departed an unlicensed strip near Strathalbyn in Class G after minor radio maintenance. Call Adelaide Centre on 130.45 for a radio check and request the Adelaide Area QNH.`,
+          meta: [
+            { label: 'Station', value: 'Adelaide Centre' },
+            { label: 'Request 1', value: 'Radio Check' },
+            { label: 'Request 2', value: 'Area QNH' },
+            { label: 'Frequency', value: '130.45 MHz' },
+          ],
+          isCtaf: false,
+          minWords: 8,
+          maxWords: 24,
+          modelCall: `Adelaide Centre, ${csPh}, request radio check and area QNH.`,
+          modelNote: 'Keep radio checks brief — state the station, your full callsign, and what you need on the single initial call.',
+          checks: [
+            { label: 'Opening: "Adelaide Centre"', weight: 10, eval: (n) => /adelaide\s+(centre|center)/.test(n) ? 1 : 0 },
+            { label: `Full Callsign (${cs})`, weight: 14, eval: (n, r) => matchesCallsign(r, cs, false) === 'full' ? 1 : 0.5 },
+            { label: 'Request: Radio Check', weight: 16, eval: (n) => /radio\s+check/.test(n) ? 1 : 0 },
+            { label: 'Request: Area QNH', weight: 16, eval: (n) => /qnh/.test(n) ? 1 : 0 },
+          ],
+          allowSuffix: false,
+        },
+        {
+          id: 'YADG-ROLLING-DEP',
+          category: 'CTAF',
+          difficulty: 'RPL',
+          ref: 'AC 91-35 · Rolling Departure',
+          aerodrome: 'Aldinga (YADG)',
+          freq: '127.15',
+          station: 'Aldinga Traffic',
+          title: 'Aldinga — Entering & Rolling Departure',
+          brief: `Ready for departure on Runway 21 at Aldinga for a cross-country flight to Goolwa at 3,500 ft. No conflicting traffic is in the circuit. Broadcast your entering and rolling departure call on 127.15.`,
+          meta: [
+            { label: 'Runway', value: '21 (Rolling)' },
+            { label: 'Track', value: 'South-East (YGWA)' },
+            { label: 'Climb Level', value: '3,500 ft' },
+            { label: 'Frequency', value: '127.15 MHz' },
+          ],
+          isCtaf: true,
+          locationWord: 'aldinga',
+          minWords: 12,
+          maxWords: 32,
+          modelCall: `Aldinga Traffic, ${acType} ${csPh}, entering and rolling runway two one, departing to the south-east, climbing to three thousand five hundred, Aldinga.`,
+          modelNote: 'State entering/rolling, the runway, departure direction, and planned cruising level clearly before taking the runway.',
+          checks: [
+            { label: 'Opening: "Aldinga Traffic"', weight: 10, eval: (n) => /aldinga\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Entering & Rolling', weight: 10, eval: (n) => /(rolling|taking\s*off|departing)/.test(n) ? 1 : (/entering/.test(n) ? 0.5 : 0) },
+            { label: 'Runway 21', weight: 8, eval: (n) => /(runway|rwy)?\s*(21|two one)/.test(n) ? 1 : 0 },
+            { label: 'Track (South-East / Goolwa)', weight: 6, eval: (n) => /(south\s*east|se|goolwa)/.test(n) ? 1 : 0 },
+            { label: 'Level (3,500 ft)', weight: 4, eval: (n) => /(3500|three\s*(thousand\s*)?five|three\s*five)/.test(n) ? 1 : 0 },
+            { label: 'Closing: "Aldinga"', weight: 4, eval: (n) => /aldinga\s*$/.test(n) ? 1 : (countMatches(n, /aldinga/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'YGWA-DEP-CLIMB',
+          category: 'CTAF',
+          difficulty: 'RPL',
+          ref: 'AC 91-35 · Departing Circuit',
+          aerodrome: 'Goolwa (YGWA)',
+          freq: '126.95',
+          station: 'Goolwa Traffic',
+          title: 'Goolwa — Airborne & Departing Area',
+          brief: `You just departed Runway 19 at Goolwa and are passing 1,500 ft on climb to 4,500 ft, tracking north-west for Aldinga. Broadcast that you are departing the circuit area on 126.95 so inbound traffic can track you.`,
+          meta: [
+            { label: 'Position', value: 'Departing RWY 19' },
+            { label: 'Passing / Climb', value: '1,500 → 4,500 ft' },
+            { label: 'Track', value: 'North-West (YADG)' },
+            { label: 'Frequency', value: '126.95 MHz' },
+          ],
+          isCtaf: true,
+          locationWord: 'goolwa',
+          minWords: 12,
+          maxWords: 32,
+          modelCall: `Goolwa Traffic, ${acType} ${csPh}, airborne runway one niner, passing one thousand five hundred, climbing to four thousand five hundred, tracking north-west, Goolwa.`,
+          modelNote: 'Announcing your climb-out level and direction helps inbound aircraft build vertical and lateral separation early.',
+          checks: [
+            { label: 'Opening: "Goolwa Traffic"', weight: 10, eval: (n) => /goolwa\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Airborne / Departing', weight: 8, eval: (n) => /(airborne|departing|clear\s+of\s+the\s+circuit)/.test(n) ? 1 : 0 },
+            { label: 'Passing 1,500 / Climb 4,500', weight: 10, eval: (n) => /(1500|one\s*(thousand\s*)?five|one\s*five)/.test(n) && /(4500|four\s*(thousand\s*)?five|four\s*five)/.test(n) ? 1 : (/(1500|4500)/.test(n) ? 0.5 : 0) },
+            { label: 'Track (North-West / Aldinga)', weight: 8, eval: (n) => /(north\s*west|nw|aldinga)/.test(n) ? 1 : 0 },
+            { label: 'Closing: "Goolwa"', weight: 6, eval: (n) => /goolwa\s*$/.test(n) ? 1 : (countMatches(n, /goolwa/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'YMBD-BACKTRACK-DEP',
+          category: 'CTAF',
+          difficulty: 'CPL',
+          ref: 'AC 91-35 · Backtrack Departure',
+          aerodrome: 'Murray Bridge (YMBD)',
+          freq: '127.50',
+          station: 'Murray Bridge Traffic',
+          title: 'Murray Bridge — Backtrack & Depart RWY 02',
+          brief: `Murray Bridge has no full-length parallel taxiway to the threshold of Runway 02. After holding short and visually checking final, broadcast on 127.50 that you are entering and backtracking Runway 02 for departure to the west, climbing to 4,500 ft.`,
+          meta: [
+            { label: 'Runway', value: '02 (Backtrack)' },
+            { label: 'Intention', value: 'Depart West' },
+            { label: 'Climb Level', value: '4,500 ft' },
+            { label: 'Frequency', value: '127.50 MHz' },
+          ],
+          isCtaf: true,
+          locationWord: 'murray bridge',
+          minWords: 13,
+          maxWords: 34,
+          modelCall: `Murray Bridge Traffic, ${acType} ${csPh}, entering and backtracking runway zero two for departure to the west, climbing to four thousand five hundred, Murray Bridge.`,
+          modelNote: 'Always announce backtracking explicitly — aircraft on final must know you will occupy the runway opposite direction.',
+          checks: [
+            { label: 'Opening: "Murray Bridge Traffic"', weight: 10, eval: (n) => /murray\s+bridge\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Entering & Backtracking', weight: 12, eval: (n) => /backtrack/.test(n) ? 1 : (/entering/.test(n) ? 0.5 : 0) },
+            { label: 'Runway 02', weight: 8, eval: (n) => /(runway|rwy)?\s*(02|zero two|two)/.test(n) ? 1 : 0 },
+            { label: 'Departing West / 4,500 ft', weight: 8, eval: (n) => /west/.test(n) && /(4500|four\s*(thousand\s*)?five|four\s*five)/.test(n) ? 1 : (/west|4500/.test(n) ? 0.5 : 0) },
+            { label: 'Closing: "Murray Bridge"', weight: 4, eval: (n) => /murray\s+bridge\s*$/.test(n) ? 1 : (countMatches(n, /murray\s+bridge/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'YKSC-CLEAR-DEP',
+          category: 'CTAF',
+          difficulty: 'CPL',
+          ref: 'AC 91-35 · Certified AD Departure',
+          aerodrome: 'Kingscote (YKSC)',
+          freq: '126.00',
+          station: 'Kingscote Traffic',
+          title: 'Kingscote — Departure & Area Change',
+          brief: `You have just departed Runway 01 at Kingscote for a flight across Backstairs Passage to Aldinga. Passing 2,500 ft on climb to 4,500 ft, broadcast your departure call on 126.00 and state you are departing the area north-east, changing to Melbourne Centre 123.05.`,
+          meta: [
+            { label: 'Runway', value: '01 (Airborne)' },
+            { label: 'Passing / Climb', value: '2,500 → 4,500 ft' },
+            { label: 'Track', value: 'North-East (YADG)' },
+            { label: 'Next Freq', value: 'Melbourne Ctr 123.05' },
+          ],
+          isCtaf: true,
+          locationWord: 'kingscote',
+          minWords: 14,
+          maxWords: 36,
+          modelCall: `Kingscote Traffic, ${acType} ${csPh}, airborne runway zero one, passing two thousand five hundred, climbing to four thousand five hundred, departing to the north-east, changing to Melbourne Centre one two three decimal zero five, Kingscote.`,
+          modelNote: 'Before leaving a certified AD CTAF, clearly state your track, climb level, and frequency change so RPT traffic can coordinate.',
+          checks: [
+            { label: 'Opening: "Kingscote Traffic"', weight: 10, eval: (n) => /kingscote\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Airborne / Departing NE', weight: 10, eval: (n) => /(airborne|departing)/.test(n) && /(north\s*east|ne)/.test(n) ? 1 : (/(airborne|departing|north\s*east)/.test(n) ? 0.5 : 0) },
+            { label: 'Passing 2,500 / Climb 4,500', weight: 8, eval: (n) => /(2500|two\s*(thousand\s*)?five|two\s*five)/.test(n) && /(4500|four\s*(thousand\s*)?five|four\s*five)/.test(n) ? 1 : (/(2500|4500)/.test(n) ? 0.5 : 0) },
+            { label: 'Melbourne Centre 123.05', weight: 8, eval: (n) => /(melbourne|123\.?05|one two three)/.test(n) ? 1 : 0 },
+            { label: 'Closing: "Kingscote"', weight: 6, eval: (n) => /kingscote\s*$/.test(n) ? 1 : (countMatches(n, /kingscote/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
           id: 'EMG-7600',
           category: 'Emergency',
           difficulty: 'CPL / Checkride',
@@ -2036,19 +2466,22 @@
       'YPAD-APP': { station: 'YPAD', freq: '134.50', letter: 'H', label: 'Adelaide ATIS Info Hotel' },
       'YPAD-COASTAL': { station: 'YPAD', freq: '134.50', letter: 'I', label: 'Adelaide ATIS Info India' },
       'YKSC-AWIS-INB': { station: 'YKSC', freq: '127.45', letter: 'WX', label: 'Kingscote AWIS' },
+      'YWHA-AWIS-DEP': { station: 'YWHA', freq: '133.325', letter: 'WX', label: 'Whyalla AWIS' },
     };
 
     function getAtisActiveStationForFreq(f) {
       if (freqMatches(f, '120.90')) return 'YPPF';
       if (freqMatches(f, '134.50')) return 'YPAD';
       if (freqMatches(f, '127.45')) return 'YKSC';
+      if (freqMatches(f, '133.325')) return 'YWHA';
       return null;
     }
     const ATIS_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
     const ATIS_STATIONS = {
       YPPF: { name: 'Parafield ATIS', freq: '120.90', type: 'ATIS', runways: ['21 left and 21 right', '03 left and 03 right', '26 left'], note: 'Operational info: left-hand circuits available on request. Bird hazard vicinity aerodrome.' },
       YPAD: { name: 'Adelaide ATIS', freq: '134.50', type: 'ATIS', runways: ['23', '05', '30'], note: 'Operational info: aircraft not on a SID or STAR must not exceed two five zero knots below one zero thousand feet. Expect ILS or visual approach.' },
-      YKSC: { name: 'Kingscote AWIS', freq: '127.45', type: 'AWIS', runways: ['19', '01', '15'], note: 'Automated weather information service.' }
+      YKSC: { name: 'Kingscote AWIS', freq: '127.45', type: 'AWIS', runways: ['19', '01', '15'], note: 'Automated weather information service.' },
+      YWHA: { name: 'Whyalla AWIS', freq: '133.325', type: 'AWIS', runways: ['17', '35', '05', '23'], note: 'Automated weather information service.' }
     };
 
     function spellDigits(str) {
@@ -2076,7 +2509,8 @@
       let script = '';
       if (st.type === 'AWIS') {
         const dew = Math.max(4, temp - (4 + Math.floor(Math.random() * 9)));
-        script = `Kingscote automated weather information. Wind ${spellDigits(windDir)} degrees, ${spellDigits(windSpd)} knots. Visibility ${vis}. Cloud ${cloud}. Temperature ${spellDigits(temp)}, dewpoint ${spellDigits(dew)}. QNH ${spellDigits(qnh)}.`;
+        const awisCity = stationKey === 'YWHA' ? 'Whyalla' : 'Kingscote';
+        script = `${awisCity} automated weather information. Wind ${spellDigits(windDir)} degrees, ${spellDigits(windSpd)} knots. Visibility ${vis}. Cloud ${cloud}. Temperature ${spellDigits(temp)}, dewpoint ${spellDigits(dew)}. QNH ${spellDigits(qnh)}.`;
       } else {
         const city = stationKey === 'YPPF' ? 'Parafield' : 'Adelaide';
         script = `${city} terminal information ${letterWord}. Runway ${rwySpoken}. Wind ${spellDigits(windDir)} degrees, ${spellDigits(windSpd)} knots. Visibility ${vis}. Cloud ${cloud}. Temperature ${spellDigits(temp)}. QNH ${spellDigits(qnh)}. ${st.note} Acknowledge receipt of information ${letterWord} on first contact.`;
@@ -2108,7 +2542,7 @@
         if (body) body.classList.add('hidden');
         if (stationRow) stationRow.classList.add('hidden');
         badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700';
-        badge.textContent = 'STANDBY — TUNE 120.90 / 134.50 / 127.45';
+        badge.textContent = 'STANDBY — TUNE 120.90 / 134.50 / 127.45 / 133.325';
       }
 
       const copiedBadge = document.getElementById('atisCopiedBadge');
@@ -2219,12 +2653,15 @@
       '124.60': 'Parafield TWR (Sec)',
       '126.00': 'Kingscote Traffic',
       '126.10': 'Adelaide Delivery',
+      '126.55': 'Gawler Traffic',
+      '126.90': 'Whyalla Traffic',
       '126.95': 'Goolwa Traffic',
       '127.15': 'Aldinga Traffic',
       '127.45': 'Kingscote AWIS',
       '127.50': 'Murray Bridge Traffic',
       '128.60': 'Adelaide App (N)',
       '130.45': 'Adelaide Centre',
+      '133.325': 'Whyalla AWIS',
       '134.50': 'Adelaide ATIS',
     };
 
@@ -2235,8 +2672,10 @@
     }
 
     function lookupFreqName(f) {
-      const k2 = (Math.round(f * 40) / 40).toFixed(2);
-      return KNOWN_FREQS[k2] || 'Unlisted / Custom';
+      const r = Math.round(f * 40) / 40;
+      const k3 = r.toFixed(3);
+      const k2 = r.toFixed(2);
+      return KNOWN_FREQS[k3] || KNOWN_FREQS[k2] || 'Unlisted / Custom';
     }
 
     function freqMatches(f1, targetStr) {
@@ -2292,6 +2731,7 @@
       if (freqMatches(activeFreq, '120.90')) { atisStation = 'YPPF'; }
       else if (freqMatches(activeFreq, '134.50')) { atisStation = 'YPAD'; }
       else if (freqMatches(activeFreq, '127.45')) { atisStation = 'YKSC'; }
+      else if (freqMatches(activeFreq, '133.325')) { atisStation = 'YWHA'; }
       if (typeof renderAtisPanel === 'function') renderAtisPanel();
 
       const s = getActiveScenario();
@@ -2311,6 +2751,7 @@
     }
     let currentScenarioId = 'YADG-TAXI';
     let isRecording = false;
+    let lastTxFromVoice = false;
     let recognition = null;
     let audioCtx = null;
     let analyser = null;
@@ -2761,6 +3202,7 @@
         const cleaned = combined.replace(/\s+/g, ' ').trim();
         if (cleaned) {
           input.value = cleaned;
+          lastTxFromVoice = true;
           setMicDiag('HEARING', 'green');
         }
       };
@@ -2949,10 +3391,18 @@
         }
         rule.regex.lastIndex = 0;
       });
-      // Phonetic alphabet check on callsign
+      // Phonetic alphabet check on callsign (never penalise when voice STT auto-collapses phonetics to letters like VH-SPT)
       if (wordCount > 0 && !checkPhoneticQuality(rawText, cfg.callsign)) {
-        phrasePts = Math.max(0, phrasePts - 2);
-        flags.push({ type: 'info', title: 'Phonetics tip', detail: `Say your callsign phonetically: "${callsignToPhonetic(cfg.callsign)}".` });
+        if (lastTxFromVoice && callsignLooksSttCollapsed(rawText, cfg.callsign)) {
+          flags.push({
+            type: 'info',
+            title: 'Voice STT note (no penalty)',
+            detail: `Speech recognition converted your phonetic callsign to letters (${cfg.callsign}), so no phonetic deduction was applied.`
+          });
+        } else {
+          phrasePts = Math.max(0, phrasePts - 2);
+          flags.push({ type: 'info', title: 'Phonetics tip', detail: `Say your callsign phonetically: "${callsignToPhonetic(cfg.callsign)}".` });
+        }
       }
 
       // 2b. Structure & Sequencing (10 pts)
@@ -3067,6 +3517,7 @@
           stopRecording(false);
           txDurationSec = 0;
           document.getElementById('txTimer').textContent = '0.0s';
+          lastTxFromVoice = false;
           document.getElementById('transcriptInput').value = '';
           document.getElementById('scoreCard').classList.add('hidden');
           renderScenarioList();
@@ -3173,17 +3624,20 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Runway designators
+      // Runway designators (painted at the approach threshold, facing the landing heading)
       ctx.font = 'bold 9px JetBrains Mono, monospace';
       ctx.fillStyle = '#E2E8F0';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      // labelA faces hdgDeg (upward in rotated frame), so it belongs at the +length/2 threshold
       ctx.save();
-      ctx.translate(0, -length / 2 + 9);
+      ctx.translate(0, length / 2 - 10);
       ctx.fillText(labelA, 0, 0);
       ctx.restore();
+      // labelB faces reciprocal heading (downward in rotated frame), so it belongs at -length/2 rotated 180°
       ctx.save();
-      ctx.translate(0, length / 2 - 9);
+      ctx.translate(0, -length / 2 + 10);
+      ctx.rotate(Math.PI);
       ctx.fillText(labelB, 0, 0);
       ctx.restore();
       ctx.restore();
@@ -3226,7 +3680,7 @@
       if (isAirfield) {
         if (scenario.id.startsWith('YADG')) {
           // Aldinga (YADG): 03/21 asphalt + 14/32 grass + apron on NW side
-          drawRunway(ctx, cx + 6, cy + 4, 132, 18, 135, '32', '14', '#1E293B', true);
+          drawRunway(ctx, cx + 6, cy + 4, 132, 18, 135, '14', '32', '#1E293B', true);
           drawRunway(ctx, cx, cy, 152, 22, 30, '03', '21', '#334155', false);
 
           // Apron block on west side
@@ -3411,7 +3865,17 @@
           'YPAD-COASTAL': { center: 'YPAD', acX: -22, acY: 54, hdg: 350, label: 'BRIGHTON · 1,500 · COASTAL N', trackColor: '#38BDF8' },
           'MEL-SARTIME-AMEND': { center: 'YKSC', acX: 52, acY: -40, hdg: 225, label: 'AMEND SARTIME → 0715 UTC', trackColor: '#A78BFA' },
           'MEL-WXDEV': { center: 'YADG', acX: 34, acY: -18, hdg: 50, label: '10° L OF TRK · WX · YMBD 48', trackColor: '#F59E0B' },
-          'EMG-7600': { center: 'YADG', acX: -4, acY: 56, hdg: 5, label: '10 NM S · 2,500 · SQK 7600', trackColor: '#EF4444' },
+        'EMG-7600': { center: 'YADG', acX: -4, acY: 56, hdg: 5, label: '10 NM S · 2,500 · SQK 7600', trackColor: '#EF4444' },
+          'YGAW-GLIDER-INB': { center: 'YGAW', acX: 58, acY: -4, hdg: 270, label: '10 NM E · 2,500 · GLIDERS', trackColor: '#38BDF8' },
+          'YGWA-CROSSWIND': { center: 'YGWA', acX: 28, acY: -28, hdg: 90, label: 'RH X-WIND · RWY 01', trackColor: '#38BDF8' },
+          'YPPF-AH-CTAF': { center: 'YPPF', acX: 52, acY: -48, hdg: 225, label: '10 NM NE · 2,500 · AFRU', trackColor: '#38BDF8' },
+          'YWHA-AWIS-DEP': { center: 'YWHA', acX: 18, acY: 20, hdg: 135, label: 'RWY 17 DEP · SE → 4,500', trackColor: '#4ADE80' },
+          'FIA-TRAFFIC-CONFLICT': { center: 'YMBD', acX: -28, acY: 16, hdg: 75, label: 'C208 6 NM · 12 O’CLK', trackColor: '#F59E0B' },
+          'FIA-RADIO-CHECK': { center: 'YADG', acX: 38, acY: 18, hdg: 90, label: 'STRATHALBYN · RDO CHK', trackColor: '#A78BFA' },
+          'YADG-ROLLING-DEP': { center: 'YADG', acX: 6, acY: 12, hdg: 165, label: 'RWY 21 ROLL · SE → 3,500', trackColor: '#4ADE80' },
+          'YGWA-DEP-CLIMB': { center: 'YGWA', acX: -24, acY: -22, hdg: 315, label: 'AIRBORNE · 1,500→4,500 NW', trackColor: '#4ADE80' },
+          'YMBD-BACKTRACK-DEP': { center: 'YMBD', acX: -12, acY: 18, hdg: 20, label: 'BACKTRACK RWY 02 · W', trackColor: '#F59E0B' },
+          'YKSC-CLEAR-DEP': { center: 'YKSC', acX: 34, acY: -36, hdg: 45, label: '2,500→4,500 NE · 123.05', trackColor: '#4ADE80' },
         };
         const m = mapConfig[scenario.id] || { center: 'AD', acX: -40, acY: -30, hdg: 135, label: '', trackColor: '#38BDF8' };
 
@@ -3470,6 +3934,7 @@
       else if (s.id === 'YPAD-APP') { atisStation = 'YPAD'; generateAtis('YPAD', 'H'); }
       else if (s.id === 'YPAD-COASTAL') { atisStation = 'YPAD'; generateAtis('YPAD', 'I'); }
       else if (s.id === 'YKSC-AWIS-INB') { atisStation = 'YKSC'; generateAtis('YKSC'); }
+      else if (s.id === 'YWHA-AWIS-DEP') { atisStation = 'YWHA'; generateAtis('YWHA'); }
       renderRadioStack();
       document.getElementById('scenarioTitle').textContent = s.title;
       document.getElementById('scenarioBrief').textContent = s.brief;
@@ -3492,6 +3957,255 @@
       lucide.createIcons();
       drawScenarioMfd(s);
       renderXpdr();
+    }
+
+    let lastAtcReplySpoken = '';
+
+    function getAtcReply(scenario, result) {
+      const csPh = callsignToPhonetic(cfg.callsign || 'VH-SPT');
+      const acType = cfg.aircraftType || 'SportCruiser';
+
+      // Wrong active frequency -> realistic silence / no answer on that frequency
+      if (!freqMatches(activeFreq, scenario.freq)) {
+        return {
+          speaker: `NO RESPONSE (${formatFreq(activeFreq)} MHz)`,
+          text: '(No reply on this frequency — wrong frequency selected.)',
+          spoken: '',
+          note: `Tune COM 1 Active to ${scenario.freq} MHz (${scenario.station}) and transmit again.`,
+        };
+      }
+
+      // Low score or major omission -> realistic controller/pilot "say again" / readback correction
+      if (result.overall < 55) {
+        if (scenario.isCtaf) {
+          return {
+            speaker: `Traffic (${scenario.station})`,
+            text: `Station calling ${scenario.station}, say again, callsign and intentions unreadable.`,
+            spoken: `Station calling ${scenario.station}, say again, callsign and intentions unreadable.`,
+            note: 'Key elements were missing — review the model call and broadcast clearly with full callsign and intentions.',
+          };
+        }
+        return {
+          speaker: scenario.station,
+          text: `${csPh}, say again. Ensure all mandatory elements and readbacks are included.`,
+          spoken: `${csPh}, say again.`,
+          note: 'ATC would ask you to repeat or clarify the missing clearance/position details.',
+        };
+      }
+
+      const replies = {
+        'YADG-TAXI': {
+          speaker: 'Aldinga Traffic (Local)',
+          text: `(Normally no reply to a taxi call — listen out for conflicting circuit traffic.)`,
+          spoken: '',
+          note: 'No response is expected on CTAF unless another aircraft has conflicting intentions.',
+        },
+        'YADG-LINEUP': {
+          speaker: 'Aldinga Traffic · Cessna 172 VH-KLM',
+          text: `Aldinga Traffic, Cessna one seven two Victor Hotel Kilo Lima Mike, downwind runway two one, visual with the ${acType} entering, Aldinga.`,
+          spoken: `Aldinga Traffic, Cessna one seven two Victor Hotel Kilo Lima Mike, downwind runway two one, visual with the ${acType} entering, Aldinga.`,
+          note: 'Other pilots will confirm visual contact if their track conflicts with yours.',
+        },
+        'YADG-BASE': {
+          speaker: 'Aldinga Traffic · Cessna 172 VH-KLM',
+          text: `Aldinga Traffic, Cessna one seven two Victor Hotel Kilo Lima Mike, downwind runway two one, number two to the ${acType}, Aldinga.`,
+          spoken: `Aldinga Traffic, Cessna one seven two Victor Hotel Kilo Lima Mike, downwind runway two one, number two to the ${acType}, Aldinga.`,
+          note: 'Good base calls help circuit traffic sequence cleanly behind you.',
+        },
+        'YADG-GOAROUND': {
+          speaker: 'Aldinga Traffic · Warrior VH-MNP',
+          text: `Aldinga Traffic, Warrior Victor Hotel Mike November Papa, clear of runway two one, Aldinga.`,
+          spoken: `Aldinga Traffic, Warrior Victor Hotel Mike November Papa, clear of runway two one, Aldinga.`,
+          note: 'Keep climbing straight ahead until clear of the runway before rejoining right-hand.',
+        },
+        'YGWA-INBOUND': {
+          speaker: 'Goolwa Traffic · Archer VH-RJT',
+          text: `Goolwa Traffic, Archer Victor Hotel Romeo Juliett Tango, base runway one niner, full stop, Goolwa.`,
+          spoken: `Goolwa Traffic, Archer Victor Hotel Romeo Juliett Tango, base runway one niner, full stop, Goolwa.`,
+          note: 'Use this reply to build your mental picture before joining the circuit.',
+        },
+        'YMBD-CLEAR': {
+          speaker: 'Murray Bridge Traffic',
+          text: `(Normally no reply — runway vacated call informs following traffic that the strip is clear.)`,
+          spoken: '',
+          note: 'Clear and concise vacated calls prevent unnecessary go-arounds.',
+        },
+        'YKSC-AWIS-INB': {
+          speaker: 'Kingscote Traffic · Saab 340',
+          text: `Kingscote Traffic, Rex three four zero, taxiing for runway one niner, departing north, Kingscote.`,
+          spoken: `Kingscote Traffic, Rex three four zero, taxiing for runway one niner, departing north, Kingscote.`,
+          note: 'Expect RPT turboprop traffic at certified aerodromes like Kingscote.',
+        },
+        'YPPF-GND': {
+          speaker: 'Parafield Ground (119.90)',
+          text: `${csPh}, taxi to holding point runway two one left via taxiway Alpha, QNH one zero one eight.`,
+          spoken: `${csPh}, taxi to holding point runway two one left via taxiway Alpha, QNH one zero one eight.`,
+          note: 'Your next step would be to read back: runway, holding point, taxiway, and QNH.',
+        },
+        'YPPF-READY': {
+          speaker: 'Parafield Tower (118.70)',
+          text: `${csPh}, runway two one left, line up and wait.`,
+          spoken: `${csPh}, runway two one left, line up and wait.`,
+          note: 'Mandatory readback required: "Line up and wait, runway two one left, [callsign]".',
+        },
+        'YPPF-READBACK': {
+          speaker: 'Parafield Tower (118.70)',
+          text: `${csPh}, readback correct.`,
+          spoken: `${csPh}, readback correct.`,
+          note: 'Complete mandatory readback confirmed by Tower.',
+        },
+        'YPPF-HOLDSHORT': {
+          speaker: 'Parafield Tower (118.70)',
+          text: `${csPh}, readback correct. Report approaching holding point zero three left.`,
+          spoken: `${csPh}, readback correct. Report approaching holding point zero three left.`,
+          note: 'Critical hold-short and runway-crossing readback verified.',
+        },
+        'YPPF-INBOUND': {
+          speaker: 'Parafield Tower (118.70)',
+          text: `${csPh}, join downwind runway two one left, QNH one zero one eight, report downwind.`,
+          spoken: `${csPh}, join downwind runway two one left, QNH one zero one eight, report downwind.`,
+          note: 'Read back runway, joining instruction, and QNH.',
+        },
+        'YPAD-DELIVERY': {
+          speaker: 'Adelaide Delivery (126.10)',
+          text: `${csPh}, clearance on request, stand by.`,
+          spoken: `${csPh}, clearance on request, stand by.`,
+          note: 'Delivery will coordinate your airways clearance and call you back ready to copy.',
+        },
+        'YPAD-CLR-RB': {
+          speaker: 'Adelaide Delivery (126.10)',
+          text: `${csPh}, readback correct, contact Ground one two one decimal seven when ready.`,
+          spoken: `${csPh}, readback correct, contact Ground one two one decimal seven when ready.`,
+          note: 'Next action: read back frequency 121.7 and switch when ready to taxi.',
+        },
+        'YPAD-APP': {
+          speaker: 'Adelaide Approach (124.20)',
+          text: `${csPh}, identified, cleared to Adelaide via direct, expect runway two three, QNH one zero one eight.`,
+          spoken: `${csPh}, identified, cleared to Adelaide via direct, expect runway two three, QNH one zero one eight.`,
+          note: 'Verify clearance limit, expected runway, and QNH in your readback.',
+        },
+        'YPAD-COASTAL': {
+          speaker: 'Adelaide Approach (124.20)',
+          text: `${csPh}, cleared coastal transit to Semaphore not above one thousand five hundred, squawk one two zero zero, QNH one zero one eight.`,
+          spoken: `${csPh}, cleared coastal transit to Semaphore not above one thousand five hundred, squawk one two zero zero, QNH one zero one eight.`,
+          note: 'Read back clearance limit, altitude restriction, squawk, and QNH.',
+        },
+        'FIA-FLIGHTFOLLOW': {
+          speaker: 'Adelaide Centre (130.45)',
+          text: `${csPh}, Adelaide Centre, flight following available, squawk four three one two, Adelaide QNH one zero one eight.`,
+          spoken: `${csPh}, Adelaide Centre, flight following available, squawk four three one two, Adelaide QNH one zero one eight.`,
+          note: 'Set assigned squawk on XPDR and read back code and QNH.',
+        },
+        'MEL-POSREP': {
+          speaker: 'Melbourne Centre (123.05)',
+          text: `${csPh}, roger, Kingscote time three six.`,
+          spoken: `${csPh}, roger, Kingscote time three six.`,
+          note: 'Centre confirms your revised estimate and level.',
+        },
+        'MEL-SARTIME': {
+          speaker: 'Melbourne Centre (123.05)',
+          text: `${csPh}, SARTIME cancelled.`,
+          spoken: `${csPh}, sar-time cancelled.`,
+          note: 'Always wait for the exact confirmation "SARTIME cancelled" before shutting down the radio.',
+        },
+        'MEL-SARTIME-AMEND': {
+          speaker: 'Melbourne Centre (123.05)',
+          text: `${csPh}, SARTIME Kingscote amended to zero seven one five.`,
+          spoken: `${csPh}, sar-time Kingscote amended to zero seven one five.`,
+          note: 'Verify the amended UTC time matches your flight plan.',
+        },
+        'MEL-WXDEV': {
+          speaker: 'Adelaide Centre (130.45)',
+          text: `${csPh}, roger, report back on track and confirm Murray Bridge estimate four eight.`,
+          spoken: `${csPh}, roger, report back on track and confirm Murray Bridge estimate four eight.`,
+          note: 'Report once clear of weather and re-established on track.',
+        },
+        'EMG-MAYDAY': {
+          speaker: 'Adelaide Centre (130.45)',
+          text: `MAYDAY ${csPh}, Adelaide Centre, roger, emergency services alerted, squawk seven seven zero zero, pass further intentions when able.`,
+          spoken: `Mayday ${csPh}, Adelaide Centre, roger, emergency services alerted, squawk seven seven zero zero, pass further intentions when able.`,
+          note: 'Aviate first — keep flying the aircraft into your selected field.',
+        },
+        'EMG-PAN': {
+          speaker: 'Aldinga Traffic · Archer VH-RJT',
+          text: `PAN PAN ${csPh}, Archer Victor Hotel Romeo Juliett Tango, roger, vacating the circuit clear to the west, runway two one clear for you.`,
+          spoken: `Pan Pan ${csPh}, Archer Victor Hotel Romeo Juliett Tango, roger, vacating the circuit clear to the west, runway two one clear for you.`,
+          note: 'Nearby traffic yields immediately during an urgency broadcast.',
+        },
+        'YGAW-GLIDER-INB': {
+          speaker: 'Gawler Traffic · Tug VH-GLD',
+          text: `Gawler Traffic, Pawnee Victor Hotel Golf Lima Delta, airborne runway zero five with glider in tow, turning south, passing one thousand two hundred, Gawler.`,
+          spoken: `Gawler Traffic, Pawnee Victor Hotel Golf Lima Delta, airborne runway zero five with glider in tow, turning south, passing one thousand two hundred, Gawler.`,
+          note: 'Watch closely for tow-ropes and descending gliders around the circuit and launch area.',
+        },
+        'YGWA-CROSSWIND': {
+          speaker: 'Goolwa Traffic',
+          text: `(Normally no reply — right crosswind call alerts circuit traffic to your non-standard direction.)`,
+          spoken: '',
+          note: 'No mid-field crosswind at Goolwa — keep your circuit spacing wide and predictable.',
+        },
+        'YPPF-AH-CTAF': {
+          speaker: 'Parafield AFRU (118.70)',
+          text: `[Beep-beep] Parafield CTAF.`,
+          spoken: `Parafield see-taf.`,
+          note: 'The Automated Frequency Response Unit (AFRU) confirms you are transmitting on the active CTAF after hours.',
+        },
+        'YWHA-AWIS-DEP': {
+          speaker: 'Whyalla Traffic · QantasLink Q400',
+          text: `Whyalla Traffic, Q-Link four five two, one five miles south-east, passing five thousand on descent, estimating Whyalla time three two, Whyalla.`,
+          spoken: `Whyalla Traffic, Q-Link four five two, one five miles south-east, passing five thousand on descent, estimating Whyalla time three two, Whyalla.`,
+          note: 'Expect RPT turboprop arrivals along the south-east track — consider lateral/vertical separation early.',
+        },
+        'FIA-TRAFFIC-CONFLICT': {
+          speaker: 'Adelaide Centre (130.45)',
+          text: `${csPh}, roger, report sighted.`,
+          spoken: `${csPh}, roger, report sighted.`,
+          note: 'Keep scanning 12 o’clock and report immediately when you have the Caravan visual.',
+        },
+        'FIA-RADIO-CHECK': {
+          speaker: 'Adelaide Centre (130.45)',
+          text: `${csPh}, readability five, Adelaide Area QNH one zero one niner.`,
+          spoken: `${csPh}, readability five, Adelaide Area QNH one zero one niner.`,
+          note: 'Set QNH 1019 on your altimeter and read it back to Centre.',
+        },
+        'YADG-ROLLING-DEP': {
+          speaker: 'Aldinga Traffic · Cessna VH-ABC',
+          text: `Aldinga Traffic, Cessna Victor Hotel Alpha Bravo Charlie, holding short runway two one, will advise lining up behind, Aldinga.`,
+          spoken: `Aldinga Traffic, Cessna Victor Hotel Alpha Bravo Charlie, holding short runway two one, will advise lining up behind, Aldinga.`,
+          note: 'Clear rolling calls keep departing traffic flowing without surprise conflicts.',
+        },
+        'YGWA-DEP-CLIMB': {
+          speaker: 'Goolwa Traffic',
+          text: `(Normally no reply — airborne departure call helps inbound traffic plan their join.)`,
+          spoken: '',
+          note: 'Switch to your area frequency once clear of the circuit and no conflicting traffic remains.',
+        },
+        'YMBD-BACKTRACK-DEP': {
+          speaker: 'Murray Bridge Traffic · Mooney VH-MNY',
+          text: `Murray Bridge Traffic, Mooney Victor Hotel Mike November Yankee, extending downwind runway zero two to allow backtrack, Murray Bridge.`,
+          spoken: `Murray Bridge Traffic, Mooney Victor Hotel Mike November Yankee, extending downwind runway zero two to allow backtrack, Murray Bridge.`,
+          note: 'Expedite your backtrack and turn around promptly to minimise runway occupancy time.',
+        },
+        'YKSC-CLEAR-DEP': {
+          speaker: 'Kingscote Traffic · Saab 340',
+          text: `Kingscote Traffic, Rex three four two, one two miles north-east, descending through five thousand, maintaining visual separation with the departing ${acType}, Kingscote.`,
+          spoken: `Kingscote Traffic, Rex three four two, one two miles north-east, descending through five thousand, maintaining visual separation with the departing ${acType}, Kingscote.`,
+          note: 'Stating your climb level and frequency change enables direct traffic coordination with inbound RPT.',
+        },
+        'EMG-7600': {
+          speaker: 'Aldinga Traffic · Archer VH-RJT',
+          text: `Aldinga Traffic, Archer Victor Hotel Romeo Juliett Tango, sighted the ${acType} inbound, giving way to the south-west, Aldinga.`,
+          spoken: `Aldinga Traffic, Archer Victor Hotel Romeo Juliett Tango, sighted the ${acType} inbound, giving way to the south-west, Aldinga.`,
+          note: 'With receiver failure and squawk 7600, other pilots maintain separation visually.',
+        },
+      };
+
+      return replies[scenario.id] || {
+        speaker: scenario.station,
+        text: `${csPh}, roger.`,
+        spoken: `${csPh}, roger.`,
+        note: '',
+      };
     }
 
     function renderScoreReport(result, scenario) {
@@ -3570,6 +4284,19 @@
             `;
           }).join('')
         : `<div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs text-emerald-200 font-medium">No non-standard phraseology or filler words detected.</div>`;
+
+      const reply = getAtcReply(scenario, result);
+      document.getElementById('atcReplySpeaker').textContent = reply.speaker;
+      document.getElementById('atcReplyText').textContent = reply.spoken ? `"${reply.text}"` : reply.text;
+      document.getElementById('atcReplyNote').textContent = reply.note || '';
+      lastAtcReplySpoken = reply.spoken || '';
+      const replyBtn = document.getElementById('playAtcReplyBtn');
+      if (replyBtn) replyBtn.classList.toggle('hidden', !lastAtcReplySpoken);
+      if (lastAtcReplySpoken) {
+        setTimeout(() => {
+          if (!atisPlaying && !isRecording) speakText(lastAtcReplySpoken, (parseFloat(cfg.voiceRate) || 1.0) * 1.04, 0.96);
+        }, 450);
+      }
 
       document.getElementById('modelCallText').textContent = `"${scenario.modelCall}"`;
       document.getElementById('modelCallNote').textContent = scenario.modelNote;
@@ -3793,8 +4520,13 @@
         renderActiveScenario();
       });
 
-      // PTT click toggle
-      document.getElementById('pttBtn').addEventListener('click', () => {
+      // PTT click toggle (ignore phantom button click fired by Spacebar release)
+      let spacePttActive = false;
+      let lastSpaceKeyupAt = 0;
+      document.getElementById('pttBtn').addEventListener('click', (e) => {
+        if (e.detail === 0 && (spacePttActive || Date.now() - lastSpaceKeyupAt < 250)) {
+          return;
+        }
         if (isRecording) stopRecording(true);
         else startRecording();
       });
@@ -3879,22 +4611,51 @@
         }
       });
 
-      // Spacebar PTT shortcut when not focused on inputs
-      document.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !e.repeat) {
-          const practiceVisible = !document.getElementById('view-practice').classList.contains('hidden');
-          const modalOpen = !document.getElementById('settingsModal').classList.contains('hidden') || !document.getElementById('clearHistoryModal').classList.contains('hidden');
-          if (practiceVisible && !modalOpen) {
-            e.preventDefault();
-            if (!isRecording) startRecording();
-          }
-        }
-      });
-      document.addEventListener('keyup', (e) => {
-        if (e.code === 'Space' && isRecording && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+      // Spacebar PTT shortcut when not focused on inputs (push-and-hold)
+      const isSpaceKey = (e) => e.code === 'Space' || e.key === ' ';
+      const isTextInputFocused = () => {
+        const el = document.activeElement;
+        if (!el) return false;
+        const tag = el.tagName;
+        return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+      };
+      const releaseSpacePtt = () => {
+        if (!spacePttActive) return;
+        spacePttActive = false;
+        lastSpaceKeyupAt = Date.now();
+        if (isRecording) stopRecording(true);
+      };
+
+      window.addEventListener('keydown', (e) => {
+        if (!isSpaceKey(e)) return;
+        if (spacePttActive) {
+          // Suppress key-repeat default actions (page scroll / focused button activation)
           e.preventDefault();
-          stopRecording(true);
+          return;
         }
+        if (isTextInputFocused()) return;
+        const practiceVisible = !document.getElementById('view-practice').classList.contains('hidden');
+        const modalOpen = !document.getElementById('settingsModal').classList.contains('hidden') || !document.getElementById('clearHistoryModal').classList.contains('hidden') || !document.getElementById('changelogModal').classList.contains('hidden');
+        if (practiceVisible && !modalOpen) {
+          e.preventDefault();
+          spacePttActive = true;
+          if (!isRecording) startRecording();
+        }
+      }, true);
+
+      window.addEventListener('keyup', (e) => {
+        if (!isSpaceKey(e)) return;
+        if (spacePttActive || (isRecording && !isTextInputFocused())) {
+          e.preventDefault();
+          lastSpaceKeyupAt = Date.now();
+          spacePttActive = false;
+          if (isRecording) stopRecording(true);
+        }
+      }, true);
+
+      window.addEventListener('blur', releaseSpacePtt);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) releaseSpacePtt();
       });
 
       // Audio buttons
@@ -3904,6 +4665,9 @@
       });
       document.getElementById('playModelBtn').addEventListener('click', () => {
         speakText(getActiveScenario().modelCall, null, 1.0);
+      });
+      document.getElementById('playAtcReplyBtn').addEventListener('click', () => {
+        if (lastAtcReplySpoken) speakText(lastAtcReplySpoken, (parseFloat(cfg.voiceRate) || 1.0) * 1.04, 0.96);
       });
       document.getElementById('playModelBtnCard').addEventListener('click', () => {
         speakText(getActiveScenario().modelCall, null, 1.0);
@@ -3991,7 +4755,7 @@
       renderXpdr();
 
       // ATIS / AWIS Simulator controls
-      ['YPPF', 'YPAD', 'YKSC'].forEach(key => {
+      ['YPPF', 'YPAD', 'YKSC', 'YWHA'].forEach(key => {
         const id = 'atisStation' + key.charAt(0) + key.slice(1).toLowerCase();
         document.getElementById(id).addEventListener('click', () => {
           stopAtisPlayback();
@@ -4035,7 +4799,11 @@
       generateAtis('YPPF', 'B');
 
       // Clear & Sample buttons
+      document.getElementById('transcriptInput').addEventListener('input', () => {
+        lastTxFromVoice = false;
+      });
       document.getElementById('clearTxBtn').addEventListener('click', () => {
+        lastTxFromVoice = false;
         document.getElementById('transcriptInput').value = '';
         txDurationSec = 0;
         document.getElementById('txTimer').textContent = '0.0s';
@@ -4179,7 +4947,60 @@
       window.addEventListener('resize', () => { drawIdleMeter(); drawScenarioMfd(getActiveScenario()); });
     }
 
-    window.addEventListener('load', init);
+    // ================= APP VERSION & CHANGELOG =================
+    const APP_VERSION = {
+      version: 'v2.6.2',
+      buildDate: '2026-12-28',
+      ersaRef: 'ERSA 26 NOV 2026',
+      casaRef: 'AC 91-35 v1.1',
+      changelog: [
+        { ver: 'v2.6.2', date: '2026-12-28', notes: 'Split mobile header into two rows (title + version on line 1, navigation & callsign controls on line 2).' },
+        { ver: 'v2.6.1', date: '2026-12-28', notes: 'Fixed runway designation orientation on all airfield diagrams (threshold numbers now match landing heading) and fixed misplaced ATC reply entries.' },
+        { ver: 'v2.6.0', date: '2026-12-28', notes: 'Added HTML version metadata, header/footer version badge, Settings build readout, and Changelog modal. Fixed voice STT phonetic callsign collapse scoring.' },
+        { ver: 'v2.5.0', date: '2026-12-28', notes: 'Added 4 CTAF departure scenarios (34 total) and 6 CTAF/Class G scenarios including Gawler gliding inbound and Whyalla AWIS (133.325).' },
+        { ver: 'v2.4.0', date: '2026-12-28', notes: 'Fixed Spacebar PTT hold-and-release capture handling, repeat suppression, and auto-scoring on release.' },
+        { ver: 'v2.3.0', date: '2026-12-27', notes: 'Added ATC and other-pilot responses across all scenarios; hardened HTML escaping, input sanitizing, and localStorage validation.' },
+        { ver: 'v2.2.0', date: '2026-12-27', notes: 'Cockpit avionics UI redesign, ATIS/AWIS simulator, SSR transponder, tactical MFD plots, and CPL Exam Mode.' },
+      ],
+    };
+
+    function initVersionUi() {
+      const hBtn = document.getElementById('headerVersionBtn');
+      const fTxt = document.getElementById('footerVersionText');
+      const sTxt = document.getElementById('settingsVersionText');
+      const cMeta = document.getElementById('changelogMetaLine');
+      const cList = document.getElementById('changelogList');
+      const modal = document.getElementById('changelogModal');
+
+      if (hBtn) hBtn.textContent = APP_VERSION.version;
+      if (fTxt) fTxt.textContent = `CASA Radio Stack ${APP_VERSION.version} · Build ${APP_VERSION.buildDate} · ${APP_VERSION.ersaRef} · ${APP_VERSION.casaRef}`;
+      if (sTxt) sTxt.textContent = `${APP_VERSION.version} · Build ${APP_VERSION.buildDate}`;
+      if (cMeta) cMeta.textContent = `${APP_VERSION.version} · Build ${APP_VERSION.buildDate} · ${APP_VERSION.ersaRef} · ${APP_VERSION.casaRef}`;
+      if (cList) {
+        cList.innerHTML = APP_VERSION.changelog.map((item, idx) => `
+          <div class="rounded-xl border ${idx === 0 ? 'border-amber-500/40 bg-amber-500/5' : 'border-slate-800 bg-slate-900/60'} p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2 font-mono text-xs">
+              <span class="font-bold ${idx === 0 ? 'text-amber-300' : 'text-sky-300'}">${escapeHtml(item.ver)}</span>
+              <span class="text-slate-500">${escapeHtml(item.date)}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.notes)}</p>
+          </div>
+        `).join('');
+      }
+
+      const openChangelog = () => modal?.classList.remove('hidden');
+      const closeChangelog = () => modal?.classList.add('hidden');
+      hBtn?.addEventListener('click', openChangelog);
+      document.getElementById('openChangelogBtn')?.addEventListener('click', openChangelog);
+      document.getElementById('closeChangelogBtn')?.addEventListener('click', closeChangelog);
+      modal?.addEventListener('click', (e) => { if (e.target === modal) closeChangelog(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChangelog(); });
+    }
+
+    window.addEventListener('load', () => {
+      init();
+      initVersionUi();
+    });
   </script>
 </body>
 </html>
