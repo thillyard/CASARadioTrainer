@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.0.6" />
+  <meta name="app-version" content="v3.0.7" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.0.6) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.0.7) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.0.6</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.0.7</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1465,11 +1465,12 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.0.6',
+      version: 'v3.0.7',
       buildDate: '2026-12-28',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.0.7', date: '2026-12-28', notes: 'Synced scenario descriptions, titles, model calls & list cards immediately with the allotted wind/weather runway on ↻ New WX; appended dynamic weather-to-runway note in briefing descriptions and replaced hardcoded cross-runway 08 in hold-short scenario.' },
         { ver: 'v3.0.6', date: '2026-12-28', notes: 'Restored all TTS playback & control button bindings (Play Model, Play ATC Reply, Incoming ATC, ATIS Play/New/Reveal/Pad, Load Model, Test Voice, Retry/Next/Random scenario, XPDR VFR/IDENT/CLR, Clear History, Export/Reset Pack, Changelog, Cancel Settings) and hardened speechSynthesis.cancel()/resume() timing.' },
         { ver: 'v3.0.5', date: '2026-12-28', notes: 'Verified & amended call templates against CASA non-controlled radio guidance, Airservices SARTIME/Class D tips & AIP GEN 3.4: SARTIME details two-step initial call, "transmitting blind due to receiver failure", VFR Class C Delivery wording, glider winch caution, holding-point vacate note, Area VHF preference over 126.7, and MAYDAY callsign emphasis.' },
         { ver: 'v3.0.3', date: '2026-12-28', notes: 'Hidden discrete SQK readout unless required by the active VFR airspace/ATC service (Class C, Flight Following, 7600/7700 emergency).' },
@@ -2107,6 +2108,7 @@
         '{ICAO}': loc.icao,
         '{RWY}': rwy,
         '{RWY_WORDS}': digitsToAviation(rwy),
+        '{CROSS_RWY_WORDS}': digitsToAviation(((loc.runways && loc.runways[1]) ? loc.runways[1].split('/')[0] : (parseInt(rwy, 10) >= 18 ? '08' : '26'))),
         '{FREQ}': freqStr || loc.freq,
         '{ATIS}': state.env.atisLetter || 'C',
         '{ATIS_WORD}': PHONETIC_MAP[state.env.atisLetter || 'C'] || 'Charlie',
@@ -2415,8 +2417,8 @@
         { id: 'GEN-D-HOLD-SHORT', category: 'Class D', freqKey: 'twr', station: 'Tower', mapMode: 'holdshort',
            title: `${L} Tower — Cross / Hold Short Readback`,
            brief: `Tower instructs you to cross one runway and hold short of Runway ${R}. Read back the hold-short instruction verbatim.`,
-           incoming: `${CS}, cross runway zero eight, hold short of runway ${R}.`,
-           modelCall: `Cross runway zero eight, hold short of runway ${R}, ${CS}.`,
+           incoming: `${CS}, cross runway {CROSS_RWY_WORDS}, hold short of runway ${R}.`,
+           modelCall: `Cross runway {CROSS_RWY_WORDS}, hold short of runway ${R}, ${CS}.`,
            reply: `${CS}, readback correct.`,
            rules: [
              mkRule('cross', 'Read back cross runway', 30, ['cross'], 'Read back crossing instruction.'),
@@ -3542,8 +3544,8 @@
       renderFlightEnvBar();
       renderAtisPanel();
       if (force) {
-        const sc = getActiveScenario();
-        if (sc) drawScenarioMfd(sc);
+        renderScenarioList();
+        renderActiveScenario();
       }
     }
     function getRequiredSquawkForScenario(sc) {
@@ -3642,7 +3644,16 @@
       const incWrap = document.getElementById('incomingAtcBox');
       const incEl = document.getElementById('incomingAtcText');
       if (titleEl) titleEl.textContent = sc.title;
-      if (briefEl) briefEl.textContent = sc.brief;
+      if (briefEl) {
+        const isFieldScenario = ['CTAF', 'No-CTAF', 'Class D', 'Class C'].includes(sc.category);
+        const wDirStr = String(state.env.windDir).padStart(3, '0');
+        const wxNote = isFieldScenario
+          ? (state.env.windSpd === 0
+              ? ` (Current WX: calm — Runway ${state.env.activeRwy} active.)`
+              : ` (Current WX: ${wDirStr}°/${state.env.windSpd} kt — best into-wind runway: ${pickBestIntoWindRunway(sc.loc, state.env.windDir)}; active RWY ${state.env.activeRwy}.)`)
+          : '';
+        briefEl.textContent = sc.brief + wxNote;
+      }
       if (catEl) catEl.textContent = `${sc.category} · ${sc.loc.icao}`;
       if (freqEl) freqEl.textContent = cfg.examMode ? 'HIDDEN' : sc.freq;
       if (atisWrap && atisEl) {
@@ -4040,6 +4051,7 @@
       document.getElementById('sortieExitBtn')?.addEventListener('click', exitSortie);
       document.getElementById('activeRunwaySelect')?.addEventListener('change', (e) => {
         state.env.activeRwy = e.target.value;
+        renderScenarioList();
         renderActiveScenario();
         showToast(`Active runway set to ${e.target.value}`);
       });
