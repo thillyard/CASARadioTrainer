@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.6.0" />
+  <meta name="app-version" content="v2.6.1" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v2.6.0) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v2.6.1) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.0</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.1</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1048,7 +1048,7 @@
 
   <!-- Version & Reference Footer -->
   <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
-    <div id="footerVersionText">CASA Radio Stack v2.6.0 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <div id="footerVersionText">CASA Radio Stack v2.6.1 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
     <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
   </footer>
 
@@ -3619,17 +3619,20 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Runway designators
+      // Runway designators (painted at the approach threshold, facing the landing heading)
       ctx.font = 'bold 9px JetBrains Mono, monospace';
       ctx.fillStyle = '#E2E8F0';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      // labelA faces hdgDeg (upward in rotated frame), so it belongs at the +length/2 threshold
       ctx.save();
-      ctx.translate(0, -length / 2 + 9);
+      ctx.translate(0, length / 2 - 10);
       ctx.fillText(labelA, 0, 0);
       ctx.restore();
+      // labelB faces reciprocal heading (downward in rotated frame), so it belongs at -length/2 rotated 180°
       ctx.save();
-      ctx.translate(0, length / 2 - 9);
+      ctx.translate(0, -length / 2 + 10);
+      ctx.rotate(Math.PI);
       ctx.fillText(labelB, 0, 0);
       ctx.restore();
       ctx.restore();
@@ -3672,7 +3675,7 @@
       if (isAirfield) {
         if (scenario.id.startsWith('YADG')) {
           // Aldinga (YADG): 03/21 asphalt + 14/32 grass + apron on NW side
-          drawRunway(ctx, cx + 6, cy + 4, 132, 18, 135, '32', '14', '#1E293B', true);
+          drawRunway(ctx, cx + 6, cy + 4, 132, 18, 135, '14', '32', '#1E293B', true);
           drawRunway(ctx, cx, cy, 152, 22, 30, '03', '21', '#334155', false);
 
           // Apron block on west side
@@ -3857,66 +3860,6 @@
           'YPAD-COASTAL': { center: 'YPAD', acX: -22, acY: 54, hdg: 350, label: 'BRIGHTON · 1,500 · COASTAL N', trackColor: '#38BDF8' },
           'MEL-SARTIME-AMEND': { center: 'YKSC', acX: 52, acY: -40, hdg: 225, label: 'AMEND SARTIME → 0715 UTC', trackColor: '#A78BFA' },
           'MEL-WXDEV': { center: 'YADG', acX: 34, acY: -18, hdg: 50, label: '10° L OF TRK · WX · YMBD 48', trackColor: '#F59E0B' },
-          'YGAW-GLIDER-INB': {
-          speaker: 'Gawler Traffic · Tug VH-GLD',
-          text: `Gawler Traffic, Pawnee Victor Hotel Golf Lima Delta, airborne runway zero five with glider in tow, turning south, passing one thousand two hundred, Gawler.`,
-          spoken: `Gawler Traffic, Pawnee Victor Hotel Golf Lima Delta, airborne runway zero five with glider in tow, turning south, passing one thousand two hundred, Gawler.`,
-          note: 'Watch closely for tow-ropes and descending gliders around the circuit and launch area.',
-        },
-        'YGWA-CROSSWIND': {
-          speaker: 'Goolwa Traffic',
-          text: `(Normally no reply — right crosswind call alerts circuit traffic to your non-standard direction.)`,
-          spoken: '',
-          note: 'No mid-field crosswind at Goolwa — keep your circuit spacing wide and predictable.',
-        },
-        'YPPF-AH-CTAF': {
-          speaker: 'Parafield AFRU (118.70)',
-          text: `[Beep-beep] Parafield CTAF.`,
-          spoken: `Parafield see-taf.`,
-          note: 'The Automated Frequency Response Unit (AFRU) confirms you are transmitting on the active CTAF after hours.',
-        },
-        'YWHA-AWIS-DEP': {
-          speaker: 'Whyalla Traffic · QantasLink Q400',
-          text: `Whyalla Traffic, Q-Link four five two, one five miles south-east, passing five thousand on descent, estimating Whyalla time three two, Whyalla.`,
-          spoken: `Whyalla Traffic, Q-Link four five two, one five miles south-east, passing five thousand on descent, estimating Whyalla time three two, Whyalla.`,
-          note: 'Expect RPT turboprop arrivals along the south-east track — consider lateral/vertical separation early.',
-        },
-        'FIA-TRAFFIC-CONFLICT': {
-          speaker: 'Adelaide Centre (130.45)',
-          text: `${csPh}, roger, report sighted.`,
-          spoken: `${csPh}, roger, report sighted.`,
-          note: 'Keep scanning 12 o’clock and report immediately when you have the Caravan visual.',
-        },
-        'FIA-RADIO-CHECK': {
-          speaker: 'Adelaide Centre (130.45)',
-          text: `${csPh}, readability five, Adelaide Area QNH one zero one niner.`,
-          spoken: `${csPh}, readability five, Adelaide Area QNH one zero one niner.`,
-          note: 'Set QNH 1019 on your altimeter and read it back to Centre.',
-        },
-        'YADG-ROLLING-DEP': {
-          speaker: 'Aldinga Traffic · Cessna VH-ABC',
-          text: `Aldinga Traffic, Cessna Victor Hotel Alpha Bravo Charlie, holding short runway two one, will advise lining up behind, Aldinga.`,
-          spoken: `Aldinga Traffic, Cessna Victor Hotel Alpha Bravo Charlie, holding short runway two one, will advise lining up behind, Aldinga.`,
-          note: 'Clear rolling calls keep departing traffic flowing without surprise conflicts.',
-        },
-        'YGWA-DEP-CLIMB': {
-          speaker: 'Goolwa Traffic',
-          text: `(Normally no reply — airborne departure call helps inbound traffic plan their join.)`,
-          spoken: '',
-          note: 'Switch to your area frequency once clear of the circuit and no conflicting traffic remains.',
-        },
-        'YMBD-BACKTRACK-DEP': {
-          speaker: 'Murray Bridge Traffic · Mooney VH-MNY',
-          text: `Murray Bridge Traffic, Mooney Victor Hotel Mike November Yankee, extending downwind runway zero two to allow backtrack, Murray Bridge.`,
-          spoken: `Murray Bridge Traffic, Mooney Victor Hotel Mike November Yankee, extending downwind runway zero two to allow backtrack, Murray Bridge.`,
-          note: 'Expedite your backtrack and turn around promptly to minimise runway occupancy time.',
-        },
-        'YKSC-CLEAR-DEP': {
-          speaker: 'Kingscote Traffic · Saab 340',
-          text: `Kingscote Traffic, Rex three four two, one two miles north-east, descending through five thousand, maintaining visual separation with the departing ${acType}, Kingscote.`,
-          spoken: `Kingscote Traffic, Rex three four two, one two miles north-east, descending through five thousand, maintaining visual separation with the departing ${acType}, Kingscote.`,
-          note: 'Stating your climb level and frequency change enables direct traffic coordination with inbound RPT.',
-        },
         'EMG-7600': { center: 'YADG', acX: -4, acY: 56, hdg: 5, label: '10 NM S · 2,500 · SQK 7600', trackColor: '#EF4444' },
           'YGAW-GLIDER-INB': { center: 'YGAW', acX: 58, acY: -4, hdg: 270, label: '10 NM E · 2,500 · GLIDERS', trackColor: '#38BDF8' },
           'YGWA-CROSSWIND': { center: 'YGWA', acX: 28, acY: -28, hdg: 90, label: 'RH X-WIND · RWY 01', trackColor: '#38BDF8' },
@@ -4183,6 +4126,66 @@
           text: `PAN PAN ${csPh}, Archer Victor Hotel Romeo Juliett Tango, roger, vacating the circuit clear to the west, runway two one clear for you.`,
           spoken: `Pan Pan ${csPh}, Archer Victor Hotel Romeo Juliett Tango, roger, vacating the circuit clear to the west, runway two one clear for you.`,
           note: 'Nearby traffic yields immediately during an urgency broadcast.',
+        },
+        'YGAW-GLIDER-INB': {
+          speaker: 'Gawler Traffic · Tug VH-GLD',
+          text: `Gawler Traffic, Pawnee Victor Hotel Golf Lima Delta, airborne runway zero five with glider in tow, turning south, passing one thousand two hundred, Gawler.`,
+          spoken: `Gawler Traffic, Pawnee Victor Hotel Golf Lima Delta, airborne runway zero five with glider in tow, turning south, passing one thousand two hundred, Gawler.`,
+          note: 'Watch closely for tow-ropes and descending gliders around the circuit and launch area.',
+        },
+        'YGWA-CROSSWIND': {
+          speaker: 'Goolwa Traffic',
+          text: `(Normally no reply — right crosswind call alerts circuit traffic to your non-standard direction.)`,
+          spoken: '',
+          note: 'No mid-field crosswind at Goolwa — keep your circuit spacing wide and predictable.',
+        },
+        'YPPF-AH-CTAF': {
+          speaker: 'Parafield AFRU (118.70)',
+          text: `[Beep-beep] Parafield CTAF.`,
+          spoken: `Parafield see-taf.`,
+          note: 'The Automated Frequency Response Unit (AFRU) confirms you are transmitting on the active CTAF after hours.',
+        },
+        'YWHA-AWIS-DEP': {
+          speaker: 'Whyalla Traffic · QantasLink Q400',
+          text: `Whyalla Traffic, Q-Link four five two, one five miles south-east, passing five thousand on descent, estimating Whyalla time three two, Whyalla.`,
+          spoken: `Whyalla Traffic, Q-Link four five two, one five miles south-east, passing five thousand on descent, estimating Whyalla time three two, Whyalla.`,
+          note: 'Expect RPT turboprop arrivals along the south-east track — consider lateral/vertical separation early.',
+        },
+        'FIA-TRAFFIC-CONFLICT': {
+          speaker: 'Adelaide Centre (130.45)',
+          text: `${csPh}, roger, report sighted.`,
+          spoken: `${csPh}, roger, report sighted.`,
+          note: 'Keep scanning 12 o’clock and report immediately when you have the Caravan visual.',
+        },
+        'FIA-RADIO-CHECK': {
+          speaker: 'Adelaide Centre (130.45)',
+          text: `${csPh}, readability five, Adelaide Area QNH one zero one niner.`,
+          spoken: `${csPh}, readability five, Adelaide Area QNH one zero one niner.`,
+          note: 'Set QNH 1019 on your altimeter and read it back to Centre.',
+        },
+        'YADG-ROLLING-DEP': {
+          speaker: 'Aldinga Traffic · Cessna VH-ABC',
+          text: `Aldinga Traffic, Cessna Victor Hotel Alpha Bravo Charlie, holding short runway two one, will advise lining up behind, Aldinga.`,
+          spoken: `Aldinga Traffic, Cessna Victor Hotel Alpha Bravo Charlie, holding short runway two one, will advise lining up behind, Aldinga.`,
+          note: 'Clear rolling calls keep departing traffic flowing without surprise conflicts.',
+        },
+        'YGWA-DEP-CLIMB': {
+          speaker: 'Goolwa Traffic',
+          text: `(Normally no reply — airborne departure call helps inbound traffic plan their join.)`,
+          spoken: '',
+          note: 'Switch to your area frequency once clear of the circuit and no conflicting traffic remains.',
+        },
+        'YMBD-BACKTRACK-DEP': {
+          speaker: 'Murray Bridge Traffic · Mooney VH-MNY',
+          text: `Murray Bridge Traffic, Mooney Victor Hotel Mike November Yankee, extending downwind runway zero two to allow backtrack, Murray Bridge.`,
+          spoken: `Murray Bridge Traffic, Mooney Victor Hotel Mike November Yankee, extending downwind runway zero two to allow backtrack, Murray Bridge.`,
+          note: 'Expedite your backtrack and turn around promptly to minimise runway occupancy time.',
+        },
+        'YKSC-CLEAR-DEP': {
+          speaker: 'Kingscote Traffic · Saab 340',
+          text: `Kingscote Traffic, Rex three four two, one two miles north-east, descending through five thousand, maintaining visual separation with the departing ${acType}, Kingscote.`,
+          spoken: `Kingscote Traffic, Rex three four two, one two miles north-east, descending through five thousand, maintaining visual separation with the departing ${acType}, Kingscote.`,
+          note: 'Stating your climb level and frequency change enables direct traffic coordination with inbound RPT.',
         },
         'EMG-7600': {
           speaker: 'Aldinga Traffic · Archer VH-RJT',
@@ -4941,11 +4944,12 @@
 
     // ================= APP VERSION & CHANGELOG =================
     const APP_VERSION = {
-      version: 'v2.6.0',
+      version: 'v2.6.1',
       buildDate: '2026-12-28',
       ersaRef: 'ERSA 26 NOV 2026',
       casaRef: 'AC 91-35 v1.1',
       changelog: [
+        { ver: 'v2.6.1', date: '2026-12-28', notes: 'Fixed runway designation orientation on all airfield diagrams (threshold numbers now match landing heading) and fixed misplaced ATC reply entries.' },
         { ver: 'v2.6.0', date: '2026-12-28', notes: 'Added HTML version metadata, header/footer version badge, Settings build readout, and Changelog modal. Fixed voice STT phonetic callsign collapse scoring.' },
         { ver: 'v2.5.0', date: '2026-12-28', notes: 'Added 4 CTAF departure scenarios (34 total) and 6 CTAF/Class G scenarios including Gawler gliding inbound and Whyalla AWIS (133.325).' },
         { ver: 'v2.4.0', date: '2026-12-28', notes: 'Fixed Spacebar PTT hold-and-release capture handling, repeat suppression, and auto-scoring on release.' },
