@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.6.2" />
+  <meta name="app-version" content="v2.7.1" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v2.6.2) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v2.7.1) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.2</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.7.1</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -263,6 +263,10 @@
             <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Reference</span>
             <span class="sm:hidden">Ref</span>
+          </button>
+          <button data-tab="setup" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>Setup</span>
           </button>
         </nav>
 
@@ -454,11 +458,14 @@
 
               <!-- Realistic ATC / Other Traffic Response -->
               <div id="atcReplyBox" class="rounded-xl bg-amber-500/10 border border-amber-500/35 p-4 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span id="atcReplySpeaker" class="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                    <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-                    ATC / Traffic Response
-                  </span>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="atcReplySpeaker" class="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                      <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                      ATC / Traffic Response
+                    </span>
+                    <span id="afruReplyBadge" class="hidden px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-[10px] font-mono font-semibold"></span>
+                  </div>
                   <button id="playAtcReplyBtn" type="button" class="text-xs text-amber-300 hover:text-amber-200 font-medium flex items-center gap-1">
                     <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                     Play Reply
@@ -896,7 +903,7 @@
                 <tr>
                   <td class="px-4 py-2.5 font-semibold">Kingscote <span class="font-mono text-sky-400">YKSC</span></td>
                   <td class="px-3 py-2.5">Class G / Certified</td>
-                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF 126.00</td>
+                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF/AFRU 126.00</td>
                   <td class="px-3 py-2.5 font-mono text-slate-400">FIA 123.05 · AWIS 127.45 · PAL 122.3</td>
                   <td class="px-3 py-2.5 text-xs text-slate-300">01/19 (1815 m asphalt), 06/24 (1134 m), 15/33 (1384 m asphalt)</td>
                   <td class="px-3 py-2.5 text-right font-mono">24 ft</td>
@@ -912,7 +919,7 @@
                 <tr>
                   <td class="px-4 py-2.5 font-semibold">Whyalla <span class="font-mono text-sky-400">YWHA</span></td>
                   <td class="px-3 py-2.5">Class G / Certified</td>
-                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF 126.90</td>
+                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF/AFRU 126.90</td>
                   <td class="px-3 py-2.5 font-mono text-slate-400">FIA 123.90 · AWIS 133.325</td>
                   <td class="px-3 py-2.5 text-xs text-slate-300">05/23 (1470 m), 17/35 (1836 m)</td>
                   <td class="px-3 py-2.5 text-right font-mono">41 ft</td>
@@ -1049,11 +1056,159 @@
       </div>
     </section>
 
+
+    <!-- ==================== LOCATIONS & SCENARIO SETUP MODULE ==================== -->
+    <section id="view-setup" class="hidden space-y-5">
+      <!-- Top Bar: Student Location Defaults & Pack Import/Export -->
+      <div class="glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+              Locations &amp; Scenario Builder
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Add custom aerodromes, auto-generate tailored CTAF scenarios, build custom calls, or import/export shareable JSON packs.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="exportPackBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-sky-300 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export JSON</span>
+            </button>
+            <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-emerald-300 flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Import JSON</span>
+              <input id="importPackInput" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="resetCustomPackBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs font-medium text-red-300">Reset Custom</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
+          <div class="space-y-1">
+            <label for="setupHomeAd" class="text-[11px] font-medium text-slate-400">Home Aerodrome (Default)</label>
+            <select id="setupHomeAd" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono"></select>
+          </div>
+          <div class="space-y-1">
+            <label for="setupDefaultAlt" class="text-[11px] font-medium text-slate-400">Default Cruise / Circuit Alt (ft)</label>
+            <input id="setupDefaultAlt" type="number" min="500" max="12500" step="500" value="3500" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono" />
+          </div>
+          <div class="flex items-end">
+            <div class="w-full rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2 text-[11px] font-mono text-slate-400 flex items-center justify-between">
+              <span>Custom Stored</span>
+              <span id="customPackCount" class="text-amber-300 font-semibold">0 locations · 0 scenarios</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Card 1: Custom Locations / Aerodromes -->
+        <div class="glass-panel rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="compass" class="w-4 h-4 text-sky-400"></i>
+              Custom Aerodromes / Locations
+            </h3>
+            <span class="text-[10px] font-mono text-slate-500">LOCAL LIBRARY</span>
+          </div>
+
+          <form id="addLocationForm" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <input id="locIcao" type="text" maxlength="4" placeholder="ICAO (e.g. YPAG)" required class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono uppercase" />
+            <input id="locName" type="text" maxlength="40" placeholder="Name (Port Augusta)" required class="col-span-1 sm:col-span-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100" />
+            <input id="locFreq" type="number" step="0.025" min="118" max="136.975" placeholder="CTAF (126.70)" required class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono" />
+            <input id="locRunway" type="text" maxlength="10" placeholder="RWY (e.g. 15)" required class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono uppercase" />
+            <select id="locCircuit" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100">
+              <option value="LH">LH Circuit</option>
+              <option value="RH">RH Circuit</option>
+            </select>
+            <input id="locElev" type="number" min="0" max="10000" placeholder="Elev ft (56)" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono" />
+            <input id="locAwis" type="number" step="0.025" min="118" max="136.975" placeholder="AWIS (opt)" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono" />
+            <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 cursor-pointer">
+              <input id="locAfru" type="checkbox" class="accent-emerald-500 w-3.5 h-3.5" />
+              <span>Has AFRU</span>
+            </label>
+            <div class="col-span-2 sm:col-span-3 flex gap-2">
+              <button id="locSubmitBtn" type="submit" class="flex-1 px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition-colors">Add Location to Library</button>
+              <button id="locCancelEditBtn" type="button" class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium">Cancel</button>
+            </div>
+          </form>
+
+          <div id="customLocationsList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Card 2: Custom Scenario Builder -->
+        <div class="glass-panel rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+              Custom Scenario Builder
+            </h3>
+            <span class="text-[10px] font-mono text-slate-500">AUTO-SCORED</span>
+          </div>
+
+          <form id="addScenarioForm" class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="scTitle" type="text" maxlength="60" placeholder="Title (e.g. Port Augusta — Base RWY 15)" required class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100" />
+              <select id="scCategory" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100">
+                <option value="CTAF">CTAF</option>
+                <option value="Class D">Class D</option>
+                <option value="Class C">Class C</option>
+                <option value="En Route">En Route</option>
+                <option value="Emergency">Emergency</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <input id="scAerodrome" type="text" maxlength="40" placeholder="Location (Port Augusta)" required class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100" />
+              <input id="scFreq" type="number" step="0.025" min="118" max="136.975" placeholder="Freq (126.70)" required class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono" />
+              <input id="scStation" type="text" maxlength="40" placeholder="Station (Port Augusta Traffic)" required class="col-span-2 sm:col-span-1 rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100" />
+            </div>
+            <textarea id="scBrief" rows="2" maxlength="360" placeholder="Briefing shown to the pilot..." required class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 resize-y"></textarea>
+            <textarea id="scModelCall" rows="2" maxlength="320" placeholder="Model call (use {CS} for callsign and {AC} for aircraft type)" required class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono resize-y"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="scKeywords" type="text" maxlength="220" placeholder="Required keywords (comma-separated, e.g. base, 15, full stop)" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100" />
+              <input id="scReply" type="text" maxlength="240" placeholder="Simulated ATC / traffic reply (optional)" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100" />
+            </div>
+            <div class="flex gap-2">
+              <button id="scSubmitBtn" type="submit" class="flex-1 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors">Save Custom Scenario</button>
+              <button id="scCancelEditBtn" type="button" class="hidden px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium">Cancel</button>
+            </div>
+          </form>
+
+          <div id="customScenariosList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Card 3: Review & Edit Built-in Scenarios & Frequencies -->
+      <div class="glass-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="file-edit" class="w-4 h-4 text-amber-400"></i>
+              Review &amp; Edit Built-in Scenarios &amp; Frequencies
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Override any built-in frequency, briefing, model call, or reply locally — without editing the HTML. Revert anytime.</p>
+          </div>
+          <input id="builtinFilterInput" type="text" placeholder="Filter by title, ICAO, or freq..." class="w-full sm:w-64 rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-1.5 text-xs text-slate-100 font-mono" />
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Built-in Aerodrome Frequencies</div>
+            <div id="builtinAirfieldsList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Built-in Scenarios (34)</div>
+            <div id="builtinScenariosList" class="space-y-1.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Version & Reference Footer -->
   <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
-    <div id="footerVersionText">CASA Radio Stack v2.6.2 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <div id="footerVersionText">CASA Radio Stack v2.7.1 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
     <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
   </footer>
 
@@ -1137,6 +1292,37 @@
     </div>
   </div>
 
+  <!-- Built-in Scenario Override Modal -->
+  <div id="overrideScenarioModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-panel w-full max-w-lg rounded-2xl border border-slate-700 p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div>
+          <h3 class="text-sm font-bold text-amber-300 font-mono">Edit Built-in Scenario</h3>
+          <p id="ovScenarioIdLabel" class="text-[11px] font-mono text-slate-400"></p>
+        </div>
+        <button id="closeOvModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Close</button>
+      </div>
+      <form id="overrideScenarioForm" class="space-y-2.5">
+        <input id="ovTitle" type="text" maxlength="80" placeholder="Title" required class="w-full rounded-lg bg-slate-950 border border-slate-700 outline-none px-3 py-2 text-xs text-slate-100" />
+        <div class="grid grid-cols-3 gap-2">
+          <input id="ovAerodrome" type="text" maxlength="40" placeholder="Aerodrome" required class="rounded-lg bg-slate-950 border border-slate-700 outline-none px-3 py-2 text-xs text-slate-100" />
+          <input id="ovFreq" type="number" step="0.025" min="118" max="136.975" placeholder="Freq" required class="rounded-lg bg-slate-950 border border-slate-700 outline-none px-3 py-2 text-xs text-slate-100 font-mono" />
+          <input id="ovStation" type="text" maxlength="40" placeholder="Station" required class="rounded-lg bg-slate-950 border border-slate-700 outline-none px-3 py-2 text-xs text-slate-100" />
+        </div>
+        <textarea id="ovBrief" rows="2" maxlength="480" placeholder="Briefing" required class="w-full rounded-lg bg-slate-950 border border-slate-700 outline-none px-3 py-2 text-xs text-slate-100"></textarea>
+        <textarea id="ovModelCall" rows="2" maxlength="400" placeholder="Model Call" required class="w-full rounded-lg bg-slate-950 border border-slate-700 outline-none px-3 py-2 text-xs text-slate-100 font-mono"></textarea>
+        <input id="ovReply" type="text" maxlength="280" placeholder="Override ATC / traffic reply (optional)" class="w-full rounded-lg bg-slate-950 border border-slate-700 outline-none px-3 py-2 text-xs text-slate-100" />
+        <div class="flex items-center justify-between pt-2">
+          <button id="ovRevertBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs text-red-300">Revert to Default</button>
+          <div class="flex gap-2">
+            <button id="ovCancelBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Save Override</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Changelog / Version Modal -->
   <div id="changelogModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="glass-panel w-full max-w-lg rounded-2xl border border-slate-700 p-5 space-y-4 shadow-2xl">
@@ -1202,12 +1388,84 @@
       return last3.split('').map(c => PHONETIC_MAP[c] || c).join(' ');
     }
 
+    // Common browser Speech-to-Text misinterpretations of SA place names & aviation terms
+    const STT_ALIAS_RULES = [
+      // Aldinga (YADG)
+      [/\b(oldinga|aldinger|aldingga|aldina|alding|al\s+dinga|all\s+dinga|el\s+dinga|ol\s+dinga|holdinga)\b/g, 'aldinga'],
+      // Goolwa (YGWA)
+      [/\b(goolwah|gulwa|coolwa|goolewa|ghoulwa|goalwa|gool\s+wa|gool\s+war|gula)\b/g, 'goolwa'],
+      // Parafield (YPPF)
+      [/\b(para\s+field|parafelt|para\s+felt|pair\s+a\s+field|parafild)\b/g, 'parafield'],
+      // Kingscote (YKSC)
+      [/\b(kings\s+coat|kings\s+court|kingscourt|kingscoat|king\s+scote|kings\s+code|kingscoad)\b/g, 'kingscote'],
+      // Murray Bridge (YMBD)
+      [/\b(murraybridge|marie\s+bridge|mary\s+bridge|murry\s+bridge)\b/g, 'murray bridge'],
+      // Gawler (YGAW)
+      [/\b(gauler|gawla|gawlah|gaula|galla|gorela)\b/g, 'gawler'],
+      [/\bcaller\s+traffic\b/g, 'gawler traffic'],
+      // Whyalla (YWHA)
+      [/\b(wyalla|why\s+alla|yalla|wyala|wayalla)\b/g, 'whyalla'],
+      // Adelaide / Strathalbyn / Cape Jervis / aviation terms
+      [/\b(adelaid|addelaide|adelade)\b/g, 'adelaide'],
+      [/\b(strathalbin|strath\s+albyn|strath\s+albin|strath\s+alben)\b/g, 'strathalbyn'],
+      [/\bcape\s+(jervice|gervis|service)\b/g, 'cape jervis'],
+      [/\b(see\s+taf|sea\s+taf|c\s+taf)\b/g, 'ctaf'],
+      [/\b(cue\s+n\s+h|q\s+and\s+h)\b/g, 'qnh'],
+      [/\b(sar\s+time|sarr\s+time|saar\s+time)\b/g, 'sartime'],
+      [/\bmay\s+day\b/g, 'mayday'],
+    ];
+
+    const FUZZY_PLACE_WORDS = [
+      'aldinga', 'goolwa', 'parafield', 'kingscote', 'gawler',
+      'whyalla', 'adelaide', 'melbourne', 'brighton', 'semaphore', 'strathalbyn'
+    ];
+
+    function editDistance(a, b) {
+      if (a === b) return 0;
+      const al = a.length, bl = b.length;
+      if (Math.abs(al - bl) > 2) return 99;
+      const dp = Array.from({ length: al + 1 }, () => new Array(bl + 1).fill(0));
+      for (let i = 0; i <= al; i++) dp[i][0] = i;
+      for (let j = 0; j <= bl; j++) dp[0][j] = j;
+      for (let i = 1; i <= al; i++) {
+        for (let j = 1; j <= bl; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[al][bl];
+    }
+
+    function applyAviationSttCorrections(text) {
+      let out = text;
+      for (const [re, replacement] of STT_ALIAS_RULES) {
+        out = out.replace(re, replacement);
+      }
+      // Fuzzy fallback for close phonetic misspellings of place names (edit distance <= 2 for len >= 6)
+      return out.split(' ').map(w => {
+        if (w.length < 5 || FUZZY_PLACE_WORDS.includes(w)) return w;
+        let best = null;
+        let bestDist = 99;
+        for (const target of FUZZY_PLACE_WORDS) {
+          const maxDist = target.length >= 7 ? 2 : 1;
+          if (Math.abs(w.length - target.length) > maxDist) continue;
+          const d = editDistance(w, target);
+          if (d <= maxDist && d < bestDist) {
+            bestDist = d;
+            best = target;
+          }
+        }
+        return best || w;
+      }).join(' ');
+    }
+
     function normalizeText(str) {
-      return (str || '').toLowerCase()
+      const base = (str || '').toLowerCase()
         .replace(/['’]/g, '')
         .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+      return applyAviationSttCorrections(base);
     }
 
     // Converts spoken phonetic/number words to compact tokens for robust matching
@@ -2377,7 +2635,7 @@
           ],
           allowSuffix: false,
         }
-      ];
+      ].map(applyScenarioOverride).concat(buildCustomScenarios(cfg));
     }
 
     // Non-standard phraseology rules
@@ -2671,11 +2929,68 @@
       return fixed3.endsWith('0') ? clamped.toFixed(2) : fixed3;
     }
 
+    // Verified SA AFRU-equipped CTAF frequencies (ERSA 26 NOV 2026)
+    const AFRU_FREQS = {
+      '118.70': { name: 'Parafield CTAF', icao: 'YPPF', spoken: 'Parafield see-taf', afterHoursOnly: true },
+      '126.00': { name: 'Kingscote CTAF', icao: 'YKSC', spoken: 'Kingscote see-taf', afterHoursOnly: false },
+      '126.90': { name: 'Whyalla CTAF', icao: 'YWHA', spoken: 'Whyalla see-taf', afterHoursOnly: false },
+    };
+    const afruLastTriggered = {};
+
+    function getActiveAfru(f, scenario = null) {
+      const key = (Math.round(f * 40) / 40).toFixed(2);
+      const info = AFRU_FREQS[key];
+      if (info) {
+        const s = scenario || (typeof getActiveScenario === 'function' ? getActiveScenario() : null);
+        if (info.afterHoursOnly && s && !s.isCtaf) return null;
+        return { key, ...info };
+      }
+      if (typeof customPack !== 'undefined' && Array.isArray(customPack.locations)) {
+        const loc = customPack.locations.find(l => l.hasAfru && freqMatches(f, l.freq));
+        if (loc) {
+          return { key, name: `${loc.name} CTAF`, icao: loc.icao, spoken: `${loc.name} see-taf`, afterHoursOnly: false };
+        }
+      }
+      return null;
+    }
+
+    function playAfruBeep(onDone = null) {
+      if (!cfg.sfx) { if (onDone) onDone(); return; }
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) { if (onDone) onDone(); return; }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1000, now); // Standard Australian AFRU ~1 kHz beep
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.085, now + 0.015);
+        gain.gain.setValueAtTime(0.085, now + 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.33);
+        if (onDone) setTimeout(onDone, 360);
+      } catch (e) {
+        if (onDone) onDone();
+      }
+    }
+
     function lookupFreqName(f) {
       const r = Math.round(f * 40) / 40;
       const k3 = r.toFixed(3);
       const k2 = r.toFixed(2);
-      return KNOWN_FREQS[k3] || KNOWN_FREQS[k2] || 'Unlisted / Custom';
+      if (KNOWN_FREQS[k3]) return KNOWN_FREQS[k3];
+      if (KNOWN_FREQS[k2]) return KNOWN_FREQS[k2];
+      if (typeof customPack !== 'undefined' && Array.isArray(customPack.locations)) {
+        const loc = customPack.locations.find(l => freqMatches(f, l.freq));
+        if (loc) return `${loc.name} Traffic`;
+        const awisLoc = customPack.locations.find(l => l.awis && freqMatches(f, l.awis));
+        if (awisLoc) return `${awisLoc.name} AWIS`;
+      }
+      return 'Unlisted / Custom';
     }
 
     function freqMatches(f1, targetStr) {
@@ -2726,7 +3041,8 @@
       if (document.activeElement !== khzInput) {
         khzInput.value = String(parts.khz).padStart(3, '0');
       }
-      activeLabel.textContent = lookupFreqName(activeFreq);
+      const activeAfru = getActiveAfru(activeFreq);
+      activeLabel.textContent = lookupFreqName(activeFreq) + (activeAfru ? ' · AFRU' : '');
       standbyLabel.textContent = lookupFreqName(standbyFreq);
       if (freqMatches(activeFreq, '120.90')) { atisStation = 'YPPF'; }
       else if (freqMatches(activeFreq, '134.50')) { atisStation = 'YPAD'; }
@@ -3259,7 +3575,26 @@
     function stopRecording(playBeep = true) {
       if (!isRecording && !recognition) return;
       isRecording = false;
-      if (playBeep) playRadioClick(false);
+      if (playBeep) {
+        playRadioClick(false);
+        const afru = getActiveAfru(activeFreq);
+        window._lastAfruEvent = null;
+        if (afru && txDurationSec >= 0.8) {
+          const nowMs = Date.now();
+          const lastMs = afruLastTriggered[afru.key] || 0;
+          const sendVoiceId = (nowMs - lastMs) > 300000; // First TX or >5 min idle -> voice ID
+          afruLastTriggered[afru.key] = nowMs;
+          window._lastAfruEvent = { ...afru, mode: sendVoiceId ? 'voice' : 'beep' };
+          setTimeout(() => {
+            if (isRecording || atisPlaying) return;
+            playAfruBeep(() => {
+              if (sendVoiceId && !isRecording && !atisPlaying) {
+                speakText(afru.spoken, (parseFloat(cfg.voiceRate) || 1.0) * 1.05, 1.0);
+              }
+            });
+          }, 220);
+        }
+      }
 
       if (txTimerInterval) {
         clearInterval(txTimerInterval);
@@ -4200,7 +4535,16 @@
         },
       };
 
-      return replies[scenario.id] || {
+      if (scenario.customReply && scenario.isOverridden) {
+        const expanded = scenario.customReply.replace(/\{CS\}/g, csPh).replace(/\{AC\}/g, acType);
+        return { speaker: scenario.station, text: expanded, spoken: expanded, note: 'Custom override reply.' };
+      }
+      if (replies[scenario.id]) return replies[scenario.id];
+      if (scenario.customReply) {
+        const expanded = scenario.customReply.replace(/\{CS\}/g, csPh).replace(/\{AC\}/g, acType);
+        return { speaker: scenario.station, text: expanded, spoken: expanded, note: 'Custom scenario response.' };
+      }
+      return {
         speaker: scenario.station,
         text: `${csPh}, roger.`,
         spoken: `${csPh}, roger.`,
@@ -4289,13 +4633,28 @@
       document.getElementById('atcReplySpeaker').textContent = reply.speaker;
       document.getElementById('atcReplyText').textContent = reply.spoken ? `"${reply.text}"` : reply.text;
       document.getElementById('atcReplyNote').textContent = reply.note || '';
+      const afruBadge = document.getElementById('afruReplyBadge');
+      const scenarioAfru = getActiveAfru(parseFloat(scenario.freq), scenario);
+      const tunedToAfru = scenarioAfru && freqMatches(activeFreq, scenario.freq);
+      if (afruBadge) {
+        if (tunedToAfru) {
+          const ev = window._lastAfruEvent;
+          afruBadge.classList.remove('hidden');
+          afruBadge.textContent = (ev && ev.mode === 'voice')
+            ? `AFRU: [Beep] "${scenarioAfru.name}"`
+            : `AFRU: [Beep-back]`;
+        } else {
+          afruBadge.classList.add('hidden');
+        }
+      }
       lastAtcReplySpoken = reply.spoken || '';
       const replyBtn = document.getElementById('playAtcReplyBtn');
       if (replyBtn) replyBtn.classList.toggle('hidden', !lastAtcReplySpoken);
-      if (lastAtcReplySpoken) {
+      if (lastAtcReplySpoken && scenario.id !== 'YPPF-AH-CTAF') {
+        const delayMs = (tunedToAfru && window._lastAfruEvent) ? (window._lastAfruEvent.mode === 'voice' ? 2100 : 900) : 450;
         setTimeout(() => {
           if (!atisPlaying && !isRecording) speakText(lastAtcReplySpoken, (parseFloat(cfg.voiceRate) || 1.0) * 1.04, 0.96);
-        }, 450);
+        }, delayMs);
       }
 
       document.getElementById('modelCallText').textContent = `"${scenario.modelCall}"`;
@@ -4445,7 +4804,7 @@
     }
 
     function switchTab(tab) {
-      ['practice', 'history', 'reference'].forEach(name => {
+      ['practice', 'history', 'reference', 'setup'].forEach(name => {
         const view = document.getElementById(`view-${name}`);
         if (name === tab) view.classList.remove('hidden');
         else view.classList.add('hidden');
@@ -4457,6 +4816,7 @@
           : 'nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent';
       });
       if (tab === 'history') renderHistoryView();
+      if (tab === 'setup' && typeof renderSetupModule === 'function') renderSetupModule();
       if (tab === 'practice') drawIdleMeter();
     }
 
@@ -4949,11 +5309,15 @@
 
     // ================= APP VERSION & CHANGELOG =================
     const APP_VERSION = {
-      version: 'v2.6.2',
+      version: 'v2.7.1',
       buildDate: '2026-12-28',
       ersaRef: 'ERSA 26 NOV 2026',
       casaRef: 'AC 91-35 v1.1',
       changelog: [
+        { ver: 'v2.7.1', date: '2026-12-28', notes: 'Added review & in-place edit for custom locations/scenarios plus local override & revert controls for all 34 built-in scenarios and 8 SA aerodrome frequencies.' },
+        { ver: 'v2.7.0', date: '2026-12-28', notes: 'Added Setup module (Locations & Scenario Builder tab) with custom aerodromes, one-click CTAF pack generator, custom auto-scored scenarios, AFRU flag support, and JSON pack import/export.' },
+        { ver: 'v2.6.4', date: '2026-12-28', notes: 'Added simulated AFRU beep-back and voice ID for ERSA-verified SA AFRU CTAFs (YKSC 126.00, YWHA 126.90, YPPF AH 118.70).' },
+        { ver: 'v2.6.3', date: '2026-12-28', notes: 'Added tolerant Speech-to-Text alias and fuzzy matching for SA place names (e.g. Oldinga → Aldinga, Kings coat → Kingscote) and aviation terms.' },
         { ver: 'v2.6.2', date: '2026-12-28', notes: 'Split mobile header into two rows (title + version on line 1, navigation & callsign controls on line 2).' },
         { ver: 'v2.6.1', date: '2026-12-28', notes: 'Fixed runway designation orientation on all airfield diagrams (threshold numbers now match landing heading) and fixed misplaced ATC reply entries.' },
         { ver: 'v2.6.0', date: '2026-12-28', notes: 'Added HTML version metadata, header/footer version badge, Settings build readout, and Changelog modal. Fixed voice STT phonetic callsign collapse scoring.' },
@@ -4997,7 +5361,617 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChangelog(); });
     }
 
+
+    // ================= CUSTOM LOCATIONS & SCENARIO BUILDER MODULE =================
+    const CUSTOM_PACK_KEY = 'casa_rt_custom_packs';
+    const BUILTIN_AIRFIELDS = [
+      { icao: 'YADG', name: 'Aldinga', freq: '127.15', runway: '21', circuit: 'RH', elev: 110, hasAfru: false },
+      { icao: 'YGWA', name: 'Goolwa', freq: '126.95', runway: '01', circuit: 'RH', elev: 104, hasAfru: false },
+      { icao: 'YMBD', name: 'Murray Bridge', freq: '127.50', runway: '02', circuit: 'LH', elev: 157, hasAfru: false },
+      { icao: 'YGAW', name: 'Gawler', freq: '126.55', runway: '05', circuit: 'LH', elev: 165, hasAfru: false },
+      { icao: 'YKSC', name: 'Kingscote', freq: '126.00', runway: '19', circuit: 'LH', elev: 24, hasAfru: true },
+      { icao: 'YWHA', name: 'Whyalla', freq: '126.90', runway: '17', circuit: 'LH', elev: 41, hasAfru: true },
+      { icao: 'YPPF', name: 'Parafield', freq: '118.70', runway: '21L', circuit: 'LH', elev: 57, hasAfru: true },
+      { icao: 'YPAD', name: 'Adelaide', freq: '120.50', runway: '23', circuit: 'LH', elev: 20, hasAfru: false },
+    ];
+
+    let customPack = { homeIcao: 'YADG', defaultAlt: 3500, locations: [], scenarios: [], scenarioOverrides: {} };
+    let editingLocationIdx = null;
+    let editingScenarioIdx = null;
+    let editingOverrideId = null;
+
+    function applyScenarioOverride(sc) {
+      const ov = (typeof customPack !== 'undefined' && customPack.scenarioOverrides) ? customPack.scenarioOverrides[sc.id] : null;
+      if (!ov) return sc;
+      return {
+        ...sc,
+        title: ov.title || sc.title,
+        aerodrome: ov.aerodrome || sc.aerodrome,
+        freq: ov.freq || sc.freq,
+        station: ov.station || sc.station,
+        brief: ov.brief || sc.brief,
+        modelCall: ov.modelCall || sc.modelCall,
+        customReply: ov.customReply || sc.customReply || '',
+        isOverridden: true,
+      };
+    }
+
+    function sanitizeFreqStr(val) {
+      const n = parseFloat(val);
+      if (isNaN(n) || n < 118 || n > 136.975) return '126.70';
+      const snapped = Math.round(n * 40) / 40;
+      const s3 = snapped.toFixed(3);
+      return s3.endsWith('0') ? snapped.toFixed(2) : s3;
+    }
+
+    function sanitizeLocation(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const icao = String(raw.icao || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      const name = String(raw.name || '').trim().slice(0, 40);
+      if (!icao || !name) return null;
+      return {
+        icao,
+        name,
+        freq: sanitizeFreqStr(raw.freq),
+        runway: String(raw.runway || '01').toUpperCase().replace(/[^A-Z0-9/]/g, '').slice(0, 10) || '01',
+        circuit: raw.circuit === 'RH' ? 'RH' : 'LH',
+        elev: Math.max(0, Math.min(10000, parseInt(raw.elev, 10) || 0)),
+        awis: raw.awis ? sanitizeFreqStr(raw.awis) : '',
+        hasAfru: Boolean(raw.hasAfru),
+      };
+    }
+
+    function sanitizeCustomScenario(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const validCats = ['CTAF', 'Class D', 'Class C', 'En Route', 'Emergency'];
+      const title = String(raw.title || '').trim().slice(0, 60);
+      const aerodrome = String(raw.aerodrome || '').trim().slice(0, 40);
+      const station = String(raw.station || '').trim().slice(0, 40);
+      const brief = String(raw.brief || '').trim().slice(0, 360);
+      const modelCall = String(raw.modelCall || '').trim().slice(0, 320);
+      if (!title || !aerodrome || !brief || !modelCall) return null;
+      const id = String(raw.id || ('CUST-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5))).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
+      return {
+        id,
+        title,
+        category: validCats.includes(raw.category) ? raw.category : 'CTAF',
+        aerodrome,
+        freq: sanitizeFreqStr(raw.freq),
+        station: station || `${aerodrome} Traffic`,
+        brief,
+        modelCall,
+        keywords: Array.isArray(raw.keywords) ? raw.keywords.map(k => String(k).trim().slice(0, 40)).filter(Boolean).slice(0, 10) : [],
+        customReply: String(raw.customReply || '').trim().slice(0, 240),
+        isCtaf: (raw.category || 'CTAF') === 'CTAF',
+      };
+    }
+
+    function loadCustomPack() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_PACK_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        customPack.homeIcao = String(parsed.homeIcao || 'YADG').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) || 'YADG';
+        customPack.defaultAlt = Math.max(500, Math.min(12500, parseInt(parsed.defaultAlt, 10) || 3500));
+        customPack.locations = Array.isArray(parsed.locations) ? parsed.locations.map(sanitizeLocation).filter(Boolean).slice(0, 50) : [];
+        customPack.scenarios = Array.isArray(parsed.scenarios) ? parsed.scenarios.map(sanitizeCustomScenario).filter(Boolean).slice(0, 100) : [];
+        customPack.scenarioOverrides = (parsed.scenarioOverrides && typeof parsed.scenarioOverrides === 'object' && !Array.isArray(parsed.scenarioOverrides)) ? parsed.scenarioOverrides : {};
+      } catch (e) {}
+    }
+
+    function saveCustomPack() {
+      try { localStorage.setItem(CUSTOM_PACK_KEY, JSON.stringify(customPack)); } catch (e) {}
+    }
+
+    function buildCustomScenarios(cfg) {
+      if (!customPack || !Array.isArray(customPack.scenarios)) return [];
+      const cs = cfg.callsign || 'VH-SPT';
+      const csPh = callsignToPhonetic(cs);
+      const acType = cfg.aircraftType || 'SportCruiser';
+      return customPack.scenarios.map(csItem => {
+        const locWord = csItem.aerodrome.split('(')[0].trim().toLowerCase();
+        const expandedModel = csItem.modelCall.replace(/\{CS\}/g, csPh).replace(/\{AC\}/g, acType);
+        const checks = [
+          { label: `Opening: "${csItem.station}"`, weight: 10, eval: (n) => n.includes(normalizeText(csItem.station)) ? 1 : (n.includes(locWord) ? 0.5 : 0) },
+          { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, csItem.isCtaf) === 'full' ? 1 : 0.5 },
+        ];
+        if (csItem.keywords.length) {
+          const perKw = Math.max(4, Math.floor(32 / csItem.keywords.length));
+          csItem.keywords.forEach(kw => {
+            const kwNorm = normalizeText(kw);
+            checks.push({
+              label: `Keyword: "${kw}"`,
+              weight: perKw,
+              eval: (n) => (kwNorm && n.includes(kwNorm)) ? 1 : 0,
+            });
+          });
+        } else {
+          checks.push({ label: 'Complete transmission', weight: 20, eval: (n) => n.split(/\s+/).length >= 6 ? 1 : 0.5 });
+        }
+        if (csItem.isCtaf) {
+          checks.push({ label: `Closing: "${locWord}"`, weight: 6, eval: (n) => n.endsWith(locWord) ? 1 : (n.split(locWord).length >= 3 ? 0.7 : 0) });
+        }
+        return {
+          id: csItem.id,
+          category: csItem.category,
+          difficulty: 'Custom',
+          ref: 'Custom Scenario',
+          aerodrome: csItem.aerodrome,
+          freq: csItem.freq,
+          station: csItem.station,
+          title: csItem.title,
+          brief: csItem.brief,
+          meta: [
+            { label: 'Location', value: csItem.aerodrome },
+            { label: 'Category', value: csItem.category },
+            { label: 'Frequency', value: `${csItem.freq} MHz` },
+            { label: 'Source', value: 'Custom Pack' },
+          ],
+          isCtaf: csItem.isCtaf,
+          locationWord: locWord,
+          minWords: 6,
+          maxWords: 38,
+          modelCall: expandedModel,
+          modelNote: 'Custom scenario created in the Setup module.',
+          customReply: csItem.customReply || '',
+          checks,
+          allowSuffix: csItem.isCtaf,
+        };
+      });
+    }
+
+    function generateCtafPackForLocation(loc) {
+      const rwyNum = (loc.runway || '01').split('/')[0].trim();
+      const rwySpoken = spellDigits(rwyNum.replace(/[^0-9]/g, '')) + (rwyNum.replace(/[0-9]/g, '') ? ' ' + rwyNum.replace(/[0-9]/g, '').toLowerCase() : '');
+      const cctText = loc.circuit === 'RH' ? 'right-hand' : 'left-hand';
+      const alt = customPack.defaultAlt || 3500;
+      const altWords = alt === 3500 ? 'three thousand five hundred' : `${alt}`;
+      const stn = `${loc.name} Traffic`;
+      const aero = `${loc.name} (${loc.icao})`;
+
+      const pack = [
+        {
+          id: `GEN-${loc.icao}-TAXI`,
+          title: `${loc.name} — Taxiing RWY ${rwyNum}`,
+          category: 'CTAF', aerodrome: aero, freq: loc.freq, station: stn,
+          brief: `Starting up at ${loc.name} (Elev ${loc.elev} ft). Broadcast your taxi call on ${loc.freq} for Runway ${rwyNum} (${cctText} circuits).`,
+          modelCall: `${stn}, {AC} {CS}, taxiing for runway ${rwySpoken.trim()}, circuits, ${loc.name}.`,
+          keywords: ['taxi', rwyNum],
+          customReply: `${stn}, no conflicting traffic reported.`,
+        },
+        {
+          id: `GEN-${loc.icao}-DEP`,
+          title: `${loc.name} — Rolling Departure RWY ${rwyNum}`,
+          category: 'CTAF', aerodrome: aero, freq: loc.freq, station: stn,
+          brief: `Entering and rolling Runway ${rwyNum} at ${loc.name}, departing on climb to ${alt} ft. Make your rolling departure call on ${loc.freq}.`,
+          modelCall: `${stn}, {AC} {CS}, entering and rolling runway ${rwySpoken.trim()}, climbing to ${altWords}, ${loc.name}.`,
+          keywords: ['rolling', rwyNum],
+          customReply: `${stn}, roger, clear behind.`,
+        },
+        {
+          id: `GEN-${loc.icao}-INB`,
+          title: `${loc.name} — 10 NM Inbound`,
+          category: 'CTAF', aerodrome: aero, freq: loc.freq, station: stn,
+          brief: `Approaching ${loc.name} 10 NM north at ${alt} ft, estimating arrival at time 30. Make your inbound broadcast on ${loc.freq} for Runway ${rwyNum}.`,
+          modelCall: `${stn}, {AC} {CS}, one zero miles north, ${altWords}, inbound, estimating ${loc.name} time three zero for runway ${rwySpoken.trim()}, ${loc.name}.`,
+          keywords: ['inbound', 'north', rwyNum],
+          customReply: `${stn}, Cessna Victor Hotel Alpha Bravo Charlie, joining downwind runway ${rwySpoken.trim()}, ${loc.name}.`,
+        },
+        {
+          id: `GEN-${loc.icao}-BASE`,
+          title: `${loc.name} — Turning Base RWY ${rwyNum}`,
+          category: 'CTAF', aerodrome: aero, freq: loc.freq, station: stn,
+          brief: `In the ${cctText} circuit at ${loc.name}, turning base for a full-stop landing on Runway ${rwyNum}. Broadcast your base call on ${loc.freq}.`,
+          modelCall: `${stn}, {AC} {CS}, turning ${loc.circuit === 'RH' ? 'right ' : ''}base runway ${rwySpoken.trim()}, full stop, ${loc.name}.`,
+          keywords: ['base', rwyNum, 'full stop'],
+          customReply: '',
+        },
+      ];
+
+      let added = 0;
+      pack.forEach(item => {
+        if (!customPack.scenarios.some(s => s.id === item.id)) {
+          const clean = sanitizeCustomScenario(item);
+          if (clean) { customPack.scenarios.push(clean); added++; }
+        }
+      });
+      saveCustomPack();
+      renderSetupModule();
+      renderScenarioList();
+      showToast(added ? `Added ${added} CTAF scenarios for ${loc.name} (${loc.icao})` : `Scenarios for ${loc.name} already exist`);
+    }
+
+    function renderSetupModule() {
+      const homeSel = document.getElementById('setupHomeAd');
+      const altInput = document.getElementById('setupDefaultAlt');
+      const countEl = document.getElementById('customPackCount');
+      const locList = document.getElementById('customLocationsList');
+      const scList = document.getElementById('customScenariosList');
+
+      if (homeSel) {
+        const allAds = [...BUILTIN_AIRFIELDS, ...customPack.locations];
+        homeSel.innerHTML = allAds.map(a => `<option value="${escapeHtml(a.icao)}">${escapeHtml(a.icao)} — ${escapeHtml(a.name)} (${escapeHtml(a.freq)})</option>`).join('');
+        homeSel.value = allAds.some(a => a.icao === customPack.homeIcao) ? customPack.homeIcao : 'YADG';
+      }
+      if (altInput) altInput.value = customPack.defaultAlt;
+      if (countEl) countEl.textContent = `${customPack.locations.length} location${customPack.locations.length === 1 ? '' : 's'} · ${customPack.scenarios.length} scenario${customPack.scenarios.length === 1 ? '' : 's'}`;
+
+      if (locList) {
+        if (!customPack.locations.length) {
+          locList.innerHTML = '<div class="text-xs text-slate-500 italic py-3 text-center">No custom locations added yet.</div>';
+        } else {
+          locList.innerHTML = customPack.locations.map((loc, idx) => `
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-slate-100">${escapeHtml(loc.name)} <span class="font-mono text-sky-400">${escapeHtml(loc.icao)}</span> ${loc.hasAfru ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[9px] font-mono">AFRU</span>' : ''}</div>
+                <div class="text-[11px] font-mono text-slate-400">CTAF ${escapeHtml(loc.freq)} · RWY ${escapeHtml(loc.runway)} (${escapeHtml(loc.circuit)}) · ${loc.elev} ft${loc.awis ? ' · AWIS ' + escapeHtml(loc.awis) : ''}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-loc="${idx}" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Edit</button>
+                <button type="button" data-gen-loc="${idx}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/30 text-[10px] font-semibold text-sky-300">Generate 4</button>
+                <button type="button" data-del-loc="${idx}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-[10px] text-slate-400 hover:text-red-300">Del</button>
+              </div>
+            </div>
+          `).join('');
+          locList.querySelectorAll('[data-edit-loc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const i = parseInt(btn.dataset.editLoc, 10);
+              const loc = customPack.locations[i];
+              if (!loc) return;
+              editingLocationIdx = i;
+              document.getElementById('locIcao').value = loc.icao;
+              document.getElementById('locName').value = loc.name;
+              document.getElementById('locFreq').value = loc.freq;
+              document.getElementById('locRunway').value = loc.runway;
+              document.getElementById('locCircuit').value = loc.circuit;
+              document.getElementById('locElev').value = loc.elev;
+              document.getElementById('locAwis').value = loc.awis || '';
+              document.getElementById('locAfru').checked = Boolean(loc.hasAfru);
+              document.getElementById('locSubmitBtn').textContent = 'Update Location';
+              document.getElementById('locCancelEditBtn').classList.remove('hidden');
+              document.getElementById('locIcao').focus();
+            });
+          });
+          locList.querySelectorAll('[data-gen-loc]').forEach(btn => {
+            btn.addEventListener('click', () => generateCtafPackForLocation(customPack.locations[parseInt(btn.dataset.genLoc, 10)]));
+          });
+          locList.querySelectorAll('[data-del-loc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              customPack.locations.splice(parseInt(btn.dataset.delLoc, 10), 1);
+              saveCustomPack(); renderSetupModule(); renderRadioStack();
+            });
+          });
+        }
+      }
+
+      if (scList) {
+        if (!customPack.scenarios.length) {
+          scList.innerHTML = '<div class="text-xs text-slate-500 italic py-3 text-center">No custom scenarios yet — create one above or click "Generate 4" on a location.</div>';
+        } else {
+          scList.innerHTML = customPack.scenarios.map((s, idx) => `
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(s.title)}</div>
+                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(s.category)} · ${escapeHtml(s.freq)} MHz</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-sc="${idx}" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[10px] font-semibold text-amber-300">Edit</button>
+                <button type="button" data-run-sc="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-[10px] font-semibold text-emerald-300">Practice</button>
+                <button type="button" data-del-sc="${idx}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-red-500/20 text-[10px] text-slate-400 hover:text-red-300">Del</button>
+              </div>
+            </div>
+          `).join('');
+          scList.querySelectorAll('[data-edit-sc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const i = parseInt(btn.dataset.editSc, 10);
+              const s = customPack.scenarios[i];
+              if (!s) return;
+              editingScenarioIdx = i;
+              document.getElementById('scTitle').value = s.title;
+              document.getElementById('scCategory').value = s.category;
+              document.getElementById('scAerodrome').value = s.aerodrome;
+              document.getElementById('scFreq').value = s.freq;
+              document.getElementById('scStation').value = s.station;
+              document.getElementById('scBrief').value = s.brief;
+              document.getElementById('scModelCall').value = s.modelCall;
+              document.getElementById('scKeywords').value = (s.keywords || []).join(', ');
+              document.getElementById('scReply').value = s.customReply || '';
+              document.getElementById('scSubmitBtn').textContent = 'Update Scenario';
+              document.getElementById('scCancelEditBtn').classList.remove('hidden');
+              document.getElementById('scTitle').focus();
+            });
+          });
+          scList.querySelectorAll('[data-run-sc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              currentCategory = 'All';
+              currentScenarioId = btn.dataset.runSc;
+              switchTab('practice');
+              renderScenarioList();
+              renderActiveScenario();
+            });
+          });
+          scList.querySelectorAll('[data-del-sc]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              customPack.scenarios.splice(parseInt(btn.dataset.delSc, 10), 1);
+              saveCustomPack(); renderSetupModule(); renderScenarioList();
+            });
+          });
+        }
+      }
+
+      // Render review & override lists for built-in airfields & scenarios
+      const filterText = (document.getElementById('builtinFilterInput')?.value || '').trim().toLowerCase();
+      const bAdList = document.getElementById('builtinAirfieldsList');
+      if (bAdList) {
+        const ads = BUILTIN_AIRFIELDS.filter(a => !filterText || `${a.icao} ${a.name} ${a.freq}`.toLowerCase().includes(filterText));
+        bAdList.innerHTML = ads.map(a => {
+          const override = customPack.locations.find(l => l.icao === a.icao);
+          const cur = override || a;
+          return `
+            <div class="rounded-lg bg-slate-950/60 border ${override ? 'border-amber-500/40' : 'border-slate-800'} px-3 py-2 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-slate-100">${escapeHtml(cur.name)} <span class="font-mono text-sky-400">${escapeHtml(cur.icao)}</span> ${override ? '<span class="ml-1 text-[9px] font-mono text-amber-300">MODIFIED</span>' : ''}</div>
+                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(cur.freq)} MHz · RWY ${escapeHtml(cur.runway)} (${escapeHtml(cur.circuit)}) · ${cur.elev} ft${cur.hasAfru ? ' · AFRU' : ''}</div>
+              </div>
+              <button type="button" data-edit-builtin-ad="${escapeHtml(a.icao)}" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[10px] font-semibold text-amber-300 shrink-0">Edit</button>
+            </div>
+          `;
+        }).join('');
+        bAdList.querySelectorAll('[data-edit-builtin-ad]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const icao = btn.dataset.editBuiltinAd;
+            const existing = customPack.locations.findIndex(l => l.icao === icao);
+            const loc = existing >= 0 ? customPack.locations[existing] : BUILTIN_AIRFIELDS.find(a => a.icao === icao);
+            if (!loc) return;
+            editingLocationIdx = existing >= 0 ? existing : null;
+            document.getElementById('locIcao').value = loc.icao;
+            document.getElementById('locName').value = loc.name;
+            document.getElementById('locFreq').value = loc.freq;
+            document.getElementById('locRunway').value = loc.runway;
+            document.getElementById('locCircuit').value = loc.circuit;
+            document.getElementById('locElev').value = loc.elev;
+            document.getElementById('locAwis').value = loc.awis || '';
+            document.getElementById('locAfru').checked = Boolean(loc.hasAfru);
+            document.getElementById('locSubmitBtn').textContent = existing >= 0 ? 'Update Location' : 'Save Override';
+            document.getElementById('locCancelEditBtn').classList.remove('hidden');
+            document.getElementById('addLocationForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+      }
+
+      const bScList = document.getElementById('builtinScenariosList');
+      if (bScList) {
+        const builtins = getScenarios(cfg).filter(s => s.difficulty !== 'Custom');
+        const filtered = builtins.filter(s => !filterText || `${s.id} ${s.title} ${s.aerodrome} ${s.freq} ${s.category}`.toLowerCase().includes(filterText));
+        bScList.innerHTML = filtered.map(s => `
+          <div class="rounded-lg bg-slate-950/60 border ${s.isOverridden ? 'border-amber-500/40' : 'border-slate-800'} px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(s.title)} ${s.isOverridden ? '<span class="ml-1 text-[9px] font-mono text-amber-300">MOD</span>' : ''}</div>
+              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(s.id)} · ${escapeHtml(s.freq)} MHz · ${escapeHtml(s.category)}</div>
+            </div>
+            <button type="button" data-edit-builtin-sc="${escapeHtml(s.id)}" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[10px] font-semibold text-amber-300 shrink-0">Edit</button>
+          </div>
+        `).join('');
+        bScList.querySelectorAll('[data-edit-builtin-sc]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.editBuiltinSc;
+            const sc = getScenarios(cfg).find(x => x.id === id);
+            if (!sc) return;
+            editingOverrideId = id;
+            document.getElementById('ovScenarioIdLabel').textContent = `${id} (${sc.category})`;
+            document.getElementById('ovTitle').value = sc.title;
+            document.getElementById('ovAerodrome').value = sc.aerodrome;
+            document.getElementById('ovFreq').value = sc.freq;
+            document.getElementById('ovStation').value = sc.station;
+            document.getElementById('ovBrief').value = sc.brief;
+            document.getElementById('ovModelCall').value = sc.modelCall;
+            document.getElementById('ovReply').value = sc.customReply || '';
+            document.getElementById('ovRevertBtn').classList.toggle('hidden', !customPack.scenarioOverrides[id]);
+            document.getElementById('overrideScenarioModal').classList.remove('hidden');
+          });
+        });
+      }
+    }
+
+    function initSetupModule() {
+      loadCustomPack();
+      document.getElementById('setupHomeAd')?.addEventListener('change', (e) => {
+        customPack.homeIcao = e.target.value;
+        saveCustomPack();
+        const found = [...BUILTIN_AIRFIELDS, ...customPack.locations].find(a => a.icao === customPack.homeIcao);
+        if (found) {
+          const adIn = document.getElementById('scAerodrome');
+          const frIn = document.getElementById('scFreq');
+          const stIn = document.getElementById('scStation');
+          if (adIn && !adIn.value) adIn.value = `${found.name} (${found.icao})`;
+          if (frIn && !frIn.value) frIn.value = found.freq;
+          if (stIn && !stIn.value) stIn.value = `${found.name} Traffic`;
+        }
+      });
+      document.getElementById('setupDefaultAlt')?.addEventListener('change', (e) => {
+        customPack.defaultAlt = Math.max(500, Math.min(12500, parseInt(e.target.value, 10) || 3500));
+        saveCustomPack();
+      });
+
+      document.getElementById('addLocationForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const loc = sanitizeLocation({
+          icao: document.getElementById('locIcao').value,
+          name: document.getElementById('locName').value,
+          freq: document.getElementById('locFreq').value,
+          runway: document.getElementById('locRunway').value,
+          circuit: document.getElementById('locCircuit').value,
+          elev: document.getElementById('locElev').value,
+          awis: document.getElementById('locAwis').value,
+          hasAfru: document.getElementById('locAfru').checked,
+        });
+        if (!loc) return;
+        const existingIdx = customPack.locations.findIndex(l => l.icao === loc.icao);
+        if (editingLocationIdx !== null && customPack.locations[editingLocationIdx]) customPack.locations[editingLocationIdx] = loc;
+        else if (existingIdx >= 0) customPack.locations[existingIdx] = loc;
+        else customPack.locations.push(loc);
+        editingLocationIdx = null;
+        document.getElementById('locSubmitBtn').textContent = 'Add Location to Library';
+        document.getElementById('locCancelEditBtn').classList.add('hidden');
+        saveCustomPack();
+        e.target.reset();
+        renderSetupModule();
+        renderRadioStack();
+        showToast(`Saved location ${loc.name} (${loc.icao})`);
+      });
+
+      document.getElementById('addScenarioForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const kwRaw = document.getElementById('scKeywords').value || '';
+        const sc = sanitizeCustomScenario({
+          title: document.getElementById('scTitle').value,
+          category: document.getElementById('scCategory').value,
+          aerodrome: document.getElementById('scAerodrome').value,
+          freq: document.getElementById('scFreq').value,
+          station: document.getElementById('scStation').value,
+          brief: document.getElementById('scBrief').value,
+          modelCall: document.getElementById('scModelCall').value,
+          keywords: kwRaw.split(',').map(s => s.trim()).filter(Boolean),
+          customReply: document.getElementById('scReply').value,
+        });
+        if (!sc) return;
+        if (editingScenarioIdx !== null && customPack.scenarios[editingScenarioIdx]) {
+          sc.id = customPack.scenarios[editingScenarioIdx].id;
+          customPack.scenarios[editingScenarioIdx] = sc;
+        } else {
+          customPack.scenarios.push(sc);
+        }
+        editingScenarioIdx = null;
+        document.getElementById('scSubmitBtn').textContent = 'Save Custom Scenario';
+        document.getElementById('scCancelEditBtn').classList.add('hidden');
+        saveCustomPack();
+        e.target.reset();
+        renderSetupModule();
+        renderScenarioList();
+        showToast(`Saved custom scenario "${sc.title}"`);
+      });
+
+      document.getElementById('exportPackBtn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(customPack, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `casa-radio-pack-${customPack.homeIcao.toLowerCase()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported JSON scenario pack');
+      });
+
+      document.getElementById('importPackInput')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const locs = Array.isArray(parsed.locations) ? parsed.locations.map(sanitizeLocation).filter(Boolean).slice(0, 50) : [];
+            const scs = Array.isArray(parsed.scenarios) ? parsed.scenarios.map(sanitizeCustomScenario).filter(Boolean).slice(0, 100) : [];
+            locs.forEach(l => {
+              const i = customPack.locations.findIndex(x => x.icao === l.icao);
+              if (i >= 0) customPack.locations[i] = l;
+              else customPack.locations.push(l);
+            });
+            scs.forEach(s => {
+              const i = customPack.scenarios.findIndex(x => x.id === s.id);
+              if (i >= 0) customPack.scenarios[i] = s;
+              else customPack.scenarios.push(s);
+            });
+            saveCustomPack();
+            renderSetupModule();
+            renderScenarioList();
+            renderRadioStack();
+            showToast(`Imported ${locs.length} location(s) & ${scs.length} scenario(s)`);
+          } catch (err) {
+            showToast('Invalid JSON pack file');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      let resetArmed = false;
+      const resetBtn = document.getElementById('resetCustomPackBtn');
+      resetBtn?.addEventListener('click', () => {
+        if (!resetArmed) {
+          resetArmed = true;
+          resetBtn.textContent = 'Confirm Reset';
+          setTimeout(() => { resetArmed = false; resetBtn.textContent = 'Reset Custom'; }, 3500);
+          return;
+        }
+        resetArmed = false;
+        resetBtn.textContent = 'Reset Custom';
+        customPack = { homeIcao: 'YADG', defaultAlt: 3500, locations: [], scenarios: [], scenarioOverrides: {} };
+        saveCustomPack();
+        renderSetupModule();
+        renderScenarioList();
+        renderRadioStack();
+        showToast('Cleared custom locations & scenarios');
+      });
+
+      document.getElementById('locCancelEditBtn')?.addEventListener('click', () => {
+        editingLocationIdx = null;
+        document.getElementById('addLocationForm')?.reset();
+        document.getElementById('locSubmitBtn').textContent = 'Add Location to Library';
+        document.getElementById('locCancelEditBtn').classList.add('hidden');
+      });
+      document.getElementById('scCancelEditBtn')?.addEventListener('click', () => {
+        editingScenarioIdx = null;
+        document.getElementById('addScenarioForm')?.reset();
+        document.getElementById('scSubmitBtn').textContent = 'Save Custom Scenario';
+        document.getElementById('scCancelEditBtn').classList.add('hidden');
+      });
+      document.getElementById('builtinFilterInput')?.addEventListener('input', () => renderSetupModule());
+
+      const closeOv = () => {
+        editingOverrideId = null;
+        document.getElementById('overrideScenarioModal')?.classList.add('hidden');
+      };
+      document.getElementById('closeOvModalBtn')?.addEventListener('click', closeOv);
+      document.getElementById('ovCancelBtn')?.addEventListener('click', closeOv);
+      document.getElementById('overrideScenarioModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'overrideScenarioModal') closeOv();
+      });
+      document.getElementById('ovRevertBtn')?.addEventListener('click', () => {
+        if (!editingOverrideId) return;
+        delete customPack.scenarioOverrides[editingOverrideId];
+        saveCustomPack();
+        closeOv();
+        renderSetupModule();
+        renderScenarioList();
+        renderActiveScenario();
+        showToast('Reverted scenario to built-in default');
+      });
+      document.getElementById('overrideScenarioForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!editingOverrideId) return;
+        customPack.scenarioOverrides[editingOverrideId] = {
+          title: String(document.getElementById('ovTitle').value || '').trim().slice(0, 80),
+          aerodrome: String(document.getElementById('ovAerodrome').value || '').trim().slice(0, 40),
+          freq: sanitizeFreqStr(document.getElementById('ovFreq').value),
+          station: String(document.getElementById('ovStation').value || '').trim().slice(0, 40),
+          brief: String(document.getElementById('ovBrief').value || '').trim().slice(0, 480),
+          modelCall: String(document.getElementById('ovModelCall').value || '').trim().slice(0, 400),
+          customReply: String(document.getElementById('ovReply').value || '').trim().slice(0, 280),
+        };
+        saveCustomPack();
+        closeOv();
+        renderSetupModule();
+        renderScenarioList();
+        renderActiveScenario();
+        showToast('Saved scenario override');
+      });
+
+      renderSetupModule();
+    }
+
     window.addEventListener('load', () => {
+      initSetupModule();
       init();
       initVersionUi();
     });
