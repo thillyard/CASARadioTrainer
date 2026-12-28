@@ -1760,6 +1760,192 @@
             { label: 'SARTIME UTC (0630)', weight: 10, eval: (n) => /(0630|zero six three zero|oh six three zero)/.test(n) ? 1 : 0 },
           ],
           allowSuffix: false,
+        },
+        {
+          id: 'YADG-GOAROUND',
+          category: 'CTAF',
+          difficulty: 'CPL',
+          ref: 'AC 91-35 · Go-Around',
+          aerodrome: 'Aldinga (YADG)',
+          freq: '127.15',
+          station: 'Aldinga Traffic',
+          title: 'Aldinga — Go-Around RWY 21',
+          brief: `On short final for Runway 21 at Aldinga, another aircraft is still slow to vacate the runway. You apply full power and initiate a go-around, climbing straight ahead for a right-hand circuit. Broadcast your go-around on 127.15.`,
+          meta: [
+            { label: 'Action', value: 'Go-Around' },
+            { label: 'Runway', value: '21 (RH Circuit)' },
+            { label: 'Reason', value: 'Occupied Runway' },
+            { label: 'Frequency', value: '127.15 MHz' },
+          ],
+          isCtaf: true,
+          locationWord: 'aldinga',
+          minWords: 11,
+          maxWords: 28,
+          modelCall: `Aldinga Traffic, ${acType} ${csPh}, going around runway two one, right-hand circuit, Aldinga.`,
+          modelNote: 'Aviate first, then transmit a crisp go-around call stating runway, intention to rejoin the circuit, and repeating the aerodrome name.',
+          checks: [
+            { label: 'Opening: "Aldinga Traffic"', weight: 10, eval: (n) => /aldinga\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.5 },
+            { label: 'Phrase: "Going around"', weight: 14, eval: (n) => /going\s+around|go\s+around/.test(n) ? 1 : 0 },
+            { label: 'Runway 21', weight: 8, eval: (n) => /(runway|rwy)?\s*(21|two one)/.test(n) ? 1 : 0 },
+            { label: 'Circuit Intentions', weight: 5, eval: (n) => /circuit|rejoin|climbing/.test(n) ? 1 : 0 },
+            { label: 'Closing: "Aldinga"', weight: 5, eval: (n) => /aldinga\s*$/.test(n) ? 1 : (countMatches(n, /aldinga/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'YPPF-HOLDSHORT',
+          category: 'Class D',
+          difficulty: 'CPL / Checkride',
+          ref: 'AIP GEN 3.4 · Hold Short',
+          aerodrome: 'Parafield (YPPF)',
+          freq: '118.70',
+          station: 'Parafield Tower',
+          title: 'Parafield Tower — Cross & Hold Short Readback',
+          brief: `Taxying from the GA apron toward Runway 03 Left, Parafield Tower issues a runway crossing and hold-short instruction. Give a verbatim mandatory readback ending with your callsign.`,
+          incomingAtc: `${csPh}, cross runway zero three right, hold short of runway zero three left.`,
+          meta: [
+            { label: 'Cross', value: 'RWY 03R' },
+            { label: 'Hold Short', value: 'RWY 03L' },
+            { label: 'Frequency', value: '118.70 MHz' },
+            { label: 'Risk Level', value: 'Critical Readback' },
+          ],
+          isCtaf: false,
+          minWords: 10,
+          maxWords: 24,
+          modelCall: `Cross runway zero three right, hold short of runway zero three left, ${csPh}.`,
+          modelNote: 'Hold-short and runway-crossing instructions are mandatory full readbacks — never abbreviate to "Roger" or drop the Left/Right designator.',
+          checks: [
+            { label: '"Cross runway 03 Right"', weight: 20, eval: (n) => /cross/.test(n) && /(03|zero three|oh three)/.test(n) && /right/.test(n) ? 1 : (/cross/.test(n) ? 0.4 : 0) },
+            { label: '"Hold short of runway 03 Left"', weight: 25, eval: (n) => /hold\s+short/.test(n) && /(03|zero three|oh three)/.test(n) && /left/.test(n) ? 1 : (/hold\s+short/.test(n) ? 0.4 : 0) },
+            { label: `Closing Callsign (${cs})`, weight: 15, eval: (n, r) => matchesCallsign(r, cs, true) === 'full' ? 1 : 0.4 },
+          ],
+          allowSuffix: true,
+        },
+        {
+          id: 'YPAD-COASTAL',
+          category: 'Class C',
+          difficulty: 'CPL',
+          ref: 'AC 91-35 · Class C Transit',
+          aerodrome: 'Adelaide (YPAD)',
+          freq: '124.20',
+          station: 'Adelaide Approach',
+          title: 'Adelaide Approach — VFR Coastal Transit',
+          brief: `Transiting north from Aldinga to Parafield via the coastal route, you are abeam Brighton at 1,500 ft with ATIS India copied. Request a Class C coastal transit clearance past Adelaide to Semaphore at 1,500 ft.`,
+          meta: [
+            { label: 'Position', value: 'Brighton' },
+            { label: 'Altitude', value: '1,500 ft' },
+            { label: 'ATIS', value: 'Information India' },
+            { label: 'Route', value: 'Coastal → Semaphore' },
+          ],
+          isCtaf: false,
+          minWords: 14,
+          maxWords: 34,
+          modelCall: `Adelaide Approach, ${acType} ${csPh}, Brighton, one thousand five hundred, received India, request coastal transit to Semaphore.`,
+          modelNote: 'Before entering Class C for a coastal transit, state position, altitude, current ATIS letter, and exact transit route requested.',
+          checks: [
+            { label: 'Opening: "Adelaide Approach"', weight: 10, eval: (n) => /adelaide\s+approach/.test(n) ? 1 : (/approach/.test(n) ? 0.5 : 0) },
+            { label: `Aircraft Type (${acType})`, weight: 6, eval: (n) => n.includes(normalizeText(acType).split(' ')[0]) ? 1 : 0 },
+            { label: `Full Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, false) === 'full' ? 1 : 0.5 },
+            { label: 'Position: Brighton', weight: 8, eval: (n) => /brighton/.test(n) ? 1 : 0 },
+            { label: 'Altitude: 1,500 ft', weight: 8, eval: (n) => /(1500|one thousand five|one five hundred|fifteen hundred)/.test(n) ? 1 : 0 },
+            { label: 'ATIS: India', weight: 8, eval: (n) => /india/.test(n) ? 1 : 0 },
+            { label: 'Coastal Transit / Semaphore', weight: 8, eval: (n) => /coastal/.test(n) && /(transit|semaphore|parafield)/.test(n) ? 1 : (/coastal|transit/.test(n) ? 0.5 : 0) },
+          ],
+          allowSuffix: false,
+        },
+        {
+          id: 'MEL-SARTIME-AMEND',
+          category: 'En Route',
+          difficulty: 'CPL',
+          ref: 'AIP ENR 1.10 · SARWATCH',
+          aerodrome: 'Melbourne Centre',
+          freq: '123.05',
+          station: 'Melbourne Centre',
+          title: 'Melbourne Centre — Amend SARTIME Airborne',
+          brief: `Stronger headwinds crossing Backstairs Passage mean you need to extend your VFR SARTIME for Kingscote from 0630 to 0715 UTC. Request a SARTIME amendment by radio with Melbourne Centre on 123.05.`,
+          meta: [
+            { label: 'Frequency', value: '123.05 MHz' },
+            { label: 'New SARTIME', value: '0715 UTC' },
+            { label: 'Location', value: 'Kingscote (YKSC)' },
+            { label: 'Required Phrase', value: '"SARTIME details"' },
+          ],
+          isCtaf: false,
+          minWords: 12,
+          maxWords: 32,
+          modelCall: `Melbourne Centre, ${csPh}, SARTIME details, amend SARTIME Kingscote to zero seven one five.`,
+          modelNote: 'Airservices guidance requires including the phrase "SARTIME details" when nominating or amending a SARTIME by radio.',
+          checks: [
+            { label: 'Opening: "Melbourne Centre"', weight: 10, eval: (n) => /melbourne\s+(centre|center)/.test(n) ? 1 : 0 },
+            { label: `Full Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, false) === 'full' ? 1 : 0.5 },
+            { label: 'Phrase: "SARTIME details"', weight: 16, eval: (n) => /sartime\s+details|sar\s+time\s+details/.test(n) ? 1 : (/sartime/.test(n) ? 0.4 : 0) },
+            { label: 'Amend / Kingscote', weight: 10, eval: (n) => /(amend|change|extend|new)/.test(n) && /kingscote/.test(n) ? 1 : (/(amend|kingscote)/.test(n) ? 0.5 : 0) },
+            { label: 'New UTC Time (0715)', weight: 12, eval: (n) => /(0715|zero seven one five|oh seven one five)/.test(n) ? 1 : 0 },
+          ],
+          allowSuffix: false,
+        },
+        {
+          id: 'MEL-WXDEV',
+          category: 'En Route',
+          difficulty: 'CPL',
+          ref: 'AC 91-35 · Deviation / ETA',
+          aerodrome: 'Adelaide Centre',
+          freq: '130.45',
+          station: 'Adelaide Centre',
+          title: 'Adelaide Centre — Weather Deviation & Revised ETA',
+          brief: `On track from Aldinga to Murray Bridge at 4,500 ft, isolated towering cumulus blocks your track ahead. Advise Adelaide Centre on 130.45 you are tracking 10 degrees left of track for weather, revising your Murray Bridge estimate to time 48.`,
+          meta: [
+            { label: 'Deviation', value: '10° Left of Track' },
+            { label: 'Reason', value: 'Weather / Cloud' },
+            { label: 'Level', value: '4,500 ft' },
+            { label: 'Revised ETA', value: 'YMBD Time 48' },
+          ],
+          isCtaf: false,
+          minWords: 14,
+          maxWords: 36,
+          modelCall: `Adelaide Centre, ${csPh}, diverting one zero degrees left of track for weather, maintaining four thousand five hundred, revised estimate Murray Bridge time four eight.`,
+          modelNote: 'Always advise ATC/FIS promptly when deviating for weather or when your revised destination ETA differs by more than 2 minutes.',
+          checks: [
+            { label: 'Opening: "Adelaide Centre"', weight: 10, eval: (n) => /adelaide\s+(centre|center)/.test(n) ? 1 : 0 },
+            { label: `Full Callsign (${cs})`, weight: 12, eval: (n, r) => matchesCallsign(r, cs, false) === 'full' ? 1 : 0.5 },
+            { label: 'Left of track (10°) for weather', weight: 14, eval: (n) => /left/.test(n) && /(weather|cloud|storm|tc|cb)/.test(n) ? 1 : (/weather|left/.test(n) ? 0.5 : 0) },
+            { label: 'Altitude (4,500 ft)', weight: 8, eval: (n) => /(4500|four\s*(thousand\s*)?five|four\s*five\s*hundred)/.test(n) ? 1 : 0 },
+            { label: 'Revised ETA Murray Bridge 48', weight: 16, eval: (n) => /(murray\s+bridge)/.test(n) && /(48|four eight|forty eight)/.test(n) ? 1 : (/(revised|estimate|48)/.test(n) ? 0.5 : 0) },
+          ],
+          allowSuffix: false,
+        },
+        {
+          id: 'EMG-7600',
+          category: 'Emergency',
+          difficulty: 'CPL / Checkride',
+          ref: 'AIP ENR 1.1 · COMMS FAIL',
+          aerodrome: 'Aldinga (YADG)',
+          freq: '127.15',
+          station: 'Aldinga Traffic',
+          title: 'Radio Failure — Squawk 7600 Blind Call',
+          brief: `You suspect a receiver failure approaching Aldinga (10 NM south, 2,500 ft). Set your XPDR to the radio-failure squawk code (7600, ALT) and make a blind broadcast on Aldinga CTAF 127.15 advising intentions to land Runway 21.`,
+          meta: [
+            { label: 'XPDR Code', value: '7600 (ALT)' },
+            { label: 'Position', value: '10 NM S Aldinga' },
+            { label: 'Altitude', value: '2,500 ft' },
+            { label: 'Intention', value: 'Inbound RWY 21' },
+          ],
+          isCtaf: true,
+          locationWord: 'aldinga',
+          minWords: 14,
+          maxWords: 38,
+          modelCall: `Aldinga Traffic, ${acType} ${csPh}, transmitting blind, receiver failure, one zero miles south, two thousand five hundred, inbound runway two one, Aldinga.`,
+          modelNote: 'Start with "Transmitting blind", set transponder to 7600 in ALT mode, state your position, level, and clear intentions so traffic can sequence safely around you.',
+          checks: [
+            { label: 'Opening: "Aldinga Traffic"', weight: 8, eval: (n) => /aldinga\s+traffic/.test(n) ? 1 : 0 },
+            { label: `Full Callsign (${cs})`, weight: 10, eval: (n, r) => matchesCallsign(r, cs, false) === 'full' ? 1 : 0.5 },
+            { label: 'Phrase: "Transmitting blind"', weight: 14, eval: (n) => /transmitting\s+blind|blind\s+call/.test(n) ? 1 : (/blind/.test(n) ? 0.5 : 0) },
+            { label: 'Position & Altitude (10 NM S, 2,500)', weight: 10, eval: (n) => /(10|ten|one zero)/.test(n) && /(2500|two.*five)/.test(n) ? 1 : 0.5 },
+            { label: 'Intentions: Inbound RWY 21', weight: 12, eval: (n) => /(inbound|land)/.test(n) && /(21|two one)/.test(n) ? 1 : 0.5 },
+            { label: 'Closing: "Aldinga"', weight: 6, eval: (n) => /aldinga\s*$/.test(n) ? 1 : (countMatches(n, /aldinga/g) >= 2 ? 0.7 : 0) },
+          ],
+          allowSuffix: false,
         }
       ];
     }
@@ -1802,6 +1988,7 @@
     function getRequiredSquawk(scenarioId) {
       if (scenarioId === 'YPAD-CLR-RB') return { code: '4215', label: 'Assigned Squawk 4215' };
       if (scenarioId === 'EMG-MAYDAY') return { code: '7700', label: 'Emergency Squawk 7700' };
+      if (scenarioId === 'EMG-7600') return { code: '7600', label: 'Radio Failure Squawk 7600' };
       return { code: '1200', label: 'VFR Squawk 1200' };
     }
 
@@ -1847,6 +2034,7 @@
       'YPPF-INBOUND': { station: 'YPPF', freq: '120.90', letter: 'D', label: 'Parafield ATIS Info Delta' },
       'YPAD-DELIVERY': { station: 'YPAD', freq: '134.50', letter: 'G', label: 'Adelaide ATIS Info Golf' },
       'YPAD-APP': { station: 'YPAD', freq: '134.50', letter: 'H', label: 'Adelaide ATIS Info Hotel' },
+      'YPAD-COASTAL': { station: 'YPAD', freq: '134.50', letter: 'I', label: 'Adelaide ATIS Info India' },
       'YKSC-AWIS-INB': { station: 'YKSC', freq: '127.45', letter: 'WX', label: 'Kingscote AWIS' },
     };
 
@@ -2133,21 +2321,80 @@
     let txTimerInterval = null;
     let trendChartInstance = null;
 
+    // ================= SECURITY & VALIDATION HELPERS =================
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeCallsign(raw) {
+      const cleaned = String(raw ?? '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
+      return cleaned || 'VH-SPT';
+    }
+
+    function sanitizeAircraftType(raw) {
+      const cleaned = String(raw ?? '').replace(/[^A-Za-z0-9 -]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      return cleaned || 'SportCruiser';
+    }
+
+    function sanitizeCfg(raw) {
+      const obj = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+      const pobNum = parseInt(obj.pob, 10);
+      const rateNum = parseFloat(obj.voiceRate);
+      return {
+        callsign: sanitizeCallsign(obj.callsign),
+        aircraftType: sanitizeAircraftType(obj.aircraftType),
+        pob: Number.isFinite(pobNum) ? Math.max(1, Math.min(10, pobNum)) : 1,
+        sfx: typeof obj.sfx === 'boolean' ? obj.sfx : true,
+        voiceName: typeof obj.voiceName === 'string' ? obj.voiceName.slice(0, 120) : '',
+        voiceRate: Number.isFinite(rateNum) ? Math.max(0.8, Math.min(1.25, rateNum)) : 1.0,
+        radioStatic: typeof obj.radioStatic === 'boolean' ? obj.radioStatic : true,
+      };
+    }
+
+    function sanitizeHistoryEntry(entry) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return null;
+      const clampInt = (v, min, max) => {
+        const n = Math.round(Number(v));
+        return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : min;
+      };
+      return {
+        scenarioId: String(entry.scenarioId ?? '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32),
+        title: String(entry.title ?? 'Scenario').slice(0, 100),
+        category: String(entry.category ?? '').slice(0, 24),
+        overall: clampInt(entry.overall, 0, 100),
+        procScore: clampInt(entry.procScore, 0, 60),
+        techScore: clampInt(entry.techScore, 0, 40),
+        time: String(entry.time ?? '').slice(0, 16),
+      };
+    }
+
     function loadStorage() {
       try {
         const savedCfg = localStorage.getItem('casa_rt_cfg');
-        if (savedCfg) cfg = { ...DEFAULT_CFG, ...JSON.parse(savedCfg) };
+        if (savedCfg) cfg = sanitizeCfg(JSON.parse(savedCfg));
         const savedHist = localStorage.getItem('casa_rt_hist');
-        if (savedHist) history = JSON.parse(savedHist) || [];
+        if (savedHist) {
+          const parsed = JSON.parse(savedHist);
+          history = Array.isArray(parsed)
+            ? parsed.map(sanitizeHistoryEntry).filter(Boolean).slice(-500)
+            : [];
+        }
       } catch (e) {
-        // Storage blocked or unavailable — continue in memory
+        // Storage blocked or corrupted — reset safely to in-memory defaults
+        cfg = { ...DEFAULT_CFG };
+        history = [];
       }
     }
 
     function saveStorage() {
       try {
         localStorage.setItem('casa_rt_cfg', JSON.stringify(cfg));
-        localStorage.setItem('casa_rt_hist', JSON.stringify(history));
+        localStorage.setItem('casa_rt_hist', JSON.stringify(history.slice(-500)));
       } catch (e) {
         // Ignore storage write errors
       }
@@ -2219,7 +2466,7 @@
         const isNatural = /(natural|neural|online|enhanced|premium|google)/i.test(v.name || '');
         const tag = isNatural ? '★ ' : '';
         const selected = v.name === current ? 'selected' : '';
-        opts.push(`<option value="${v.name.replace(/"/g, '&quot;')}" ${selected}>${tag}${v.name} (${v.lang})</option>`);
+        opts.push(`<option value="${escapeHtml(v.name)}" ${selected}>${tag}${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`);
       });
       select.innerHTML = opts.join('');
     }
@@ -2796,20 +3043,20 @@
           : 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30';
 
         return `
-          <button data-scenario-id="${s.id}" class="scenario-item w-full text-left p-3 rounded-xl border transition-all ${
+          <button data-scenario-id="${escapeHtml(s.id)}" class="scenario-item w-full text-left p-3 rounded-xl border transition-all ${
             isActive
               ? 'bg-sky-500/15 border-sky-400/60 shadow-sm'
               : 'bg-slate-900/60 border-slate-800/80 hover:bg-slate-800/70 hover:border-slate-700'
           }">
             <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${catColor}">${s.category}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${catColor}">${escapeHtml(s.category)}</span>
               <div class="flex items-center gap-1.5">
                 ${best >= 0 ? `<span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">${best}%</span>` : ''}
-                <span class="text-[10px] font-mono text-slate-400">${examMode ? '—.—' : s.freq}</span>
+                <span class="text-[10px] font-mono text-slate-400">${examMode ? '—.—' : escapeHtml(s.freq)}</span>
               </div>
             </div>
-            <div class="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">${s.title}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${s.aerodrome} · ${s.difficulty}</div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-100 leading-snug">${escapeHtml(s.title)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(s.aerodrome)} · ${escapeHtml(s.difficulty)}</div>
           </button>
         `;
       }).join('');
@@ -2972,7 +3219,7 @@
       const mfdTitle = document.getElementById('mfdTitle');
       const mfdSub = document.getElementById('mfdSubtitle');
 
-      const isAirfield = ['YADG-TAXI', 'YADG-LINEUP', 'YADG-BASE', 'YMBD-CLEAR', 'YPPF-GND', 'YPPF-READY', 'YPPF-READBACK', 'YPAD-DELIVERY', 'YPAD-CLR-RB'].includes(scenario.id);
+      const isAirfield = ['YADG-TAXI', 'YADG-LINEUP', 'YADG-BASE', 'YADG-GOAROUND', 'YMBD-CLEAR', 'YPPF-GND', 'YPPF-READY', 'YPPF-READBACK', 'YPPF-HOLDSHORT', 'YPAD-DELIVERY', 'YPAD-CLR-RB'].includes(scenario.id);
       if (mfdTitle) mfdTitle.textContent = isAirfield ? 'Airfield / Circuit Diagram' : 'Tactical Range & Position MFD';
       if (mfdSub) mfdSub.textContent = `${scenario.aerodrome} · SCHEMATIC`;
 
@@ -3000,7 +3247,21 @@
           ctx.lineTo(cx + 28, cy - 62);
           ctx.stroke();
 
-          if (scenario.id === 'YADG-BASE') {
+          if (scenario.id === 'YADG-GOAROUND') {
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(cx + 38, cy - 66);
+            ctx.lineTo(cx - 38, cy + 72);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            drawAircraftIcon(ctx, cx + 4, cy - 6, 210, '#F59E0B', 0.95);
+            ctx.font = '8px JetBrains Mono, monospace';
+            ctx.fillStyle = '#F59E0B';
+            ctx.textAlign = 'left';
+            ctx.fillText('GOING AROUND RWY 21', 12, h - 12);
+          } else if (scenario.id === 'YADG-BASE') {
             // Right-hand circuit dashed track for RWY 21
             ctx.strokeStyle = '#38BDF8';
             ctx.lineWidth = 1.5;
@@ -3070,7 +3331,16 @@
           ctx.textAlign = 'center';
           ctx.fillText('GA APN', cx + 79, cy - 22);
 
-          if (scenario.id === 'YPPF-GND') {
+          if (scenario.id === 'YPPF-HOLDSHORT') {
+            ctx.strokeStyle = '#EF4444';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([3, 2]);
+            ctx.beginPath(); ctx.moveTo(cx + 2, cy - 18); ctx.lineTo(cx + 2, cy + 18); ctx.stroke();
+            ctx.setLineDash([]);
+            drawAircraftIcon(ctx, cx + 56, cy - 2, 270, '#FBBF24', 0.95);
+            ctx.fillStyle = '#FCA5A5'; ctx.textAlign = 'left';
+            ctx.fillText('CROSS 03R · HOLD SHORT 03L', 12, h - 12);
+          } else if (scenario.id === 'YPPF-GND') {
             drawAircraftIcon(ctx, cx + 74, cy - 26, 250, '#FBBF24', 0.95);
             ctx.fillStyle = '#FBBF24'; ctx.textAlign = 'left';
             ctx.fillText('REQ TAXI (ATIS B)', 12, h - 12);
@@ -3138,6 +3408,10 @@
           'YKSC-AWIS-INB': { center: 'YKSC', acX: 54, acY: -48, hdg: 225, label: '10 NM NE · 3,500 ft', trackColor: '#38BDF8' },
           'MEL-POSREP': { center: 'CAPE JERVIS', acX: 0, acY: 0, hdg: 235, label: 'TIME 18 · 4,500 → YKSC 36', trackColor: '#A78BFA' },
           'MEL-SARTIME': { center: 'YKSC', acX: 28, acY: -22, hdg: 220, label: 'ARRIVAL · CANCEL SARTIME 0630', trackColor: '#4ADE80' },
+          'YPAD-COASTAL': { center: 'YPAD', acX: -22, acY: 54, hdg: 350, label: 'BRIGHTON · 1,500 · COASTAL N', trackColor: '#38BDF8' },
+          'MEL-SARTIME-AMEND': { center: 'YKSC', acX: 52, acY: -40, hdg: 225, label: 'AMEND SARTIME → 0715 UTC', trackColor: '#A78BFA' },
+          'MEL-WXDEV': { center: 'YADG', acX: 34, acY: -18, hdg: 50, label: '10° L OF TRK · WX · YMBD 48', trackColor: '#F59E0B' },
+          'EMG-7600': { center: 'YADG', acX: -4, acY: 56, hdg: 5, label: '10 NM S · 2,500 · SQK 7600', trackColor: '#EF4444' },
         };
         const m = mapConfig[scenario.id] || { center: 'AD', acX: -40, acY: -30, hdg: 135, label: '', trackColor: '#38BDF8' };
 
@@ -3194,6 +3468,7 @@
       else if (s.id === 'YPPF-INBOUND') { atisStation = 'YPPF'; generateAtis('YPPF', 'D'); }
       else if (s.id === 'YPAD-DELIVERY') { atisStation = 'YPAD'; generateAtis('YPAD', 'G'); }
       else if (s.id === 'YPAD-APP') { atisStation = 'YPAD'; generateAtis('YPAD', 'H'); }
+      else if (s.id === 'YPAD-COASTAL') { atisStation = 'YPAD'; generateAtis('YPAD', 'I'); }
       else if (s.id === 'YKSC-AWIS-INB') { atisStation = 'YKSC'; generateAtis('YKSC'); }
       renderRadioStack();
       document.getElementById('scenarioTitle').textContent = s.title;
@@ -3202,8 +3477,8 @@
       const metaGrid = document.getElementById('scenarioMetaGrid');
       metaGrid.innerHTML = s.meta.map(m => `
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">${m.label}</div>
-          <div class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5 truncate">${m.value}</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">${escapeHtml(m.label)}</div>
+          <div class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5 truncate">${escapeHtml(m.value)}</div>
         </div>
       `).join('');
 
@@ -3267,7 +3542,7 @@
         return `
           <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border text-xs ${cls}">
             <i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i>
-            <span class="font-medium flex-1">${item.label}</span>
+            <span class="font-medium flex-1">${escapeHtml(item.label)}</span>
             <span class="font-mono opacity-80">${item.infoOnly ? (item.status === "hit" ? "OK" : `−${item.weight}`) : `${Math.round(item.score * item.weight)}/${item.weight}`}</span>
           </div>
         `;
@@ -3275,8 +3550,8 @@
 
       document.getElementById('techniqueMetrics').innerHTML = result.metrics.map(m => `
         <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400">${m.label}</div>
-          <div class="text-xs sm:text-sm font-mono font-bold text-slate-100 mt-0.5">${m.value}</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">${escapeHtml(m.label)}</div>
+          <div class="text-xs sm:text-sm font-mono font-bold text-slate-100 mt-0.5">${escapeHtml(m.value)}</div>
         </div>
       `).join('');
 
@@ -3289,8 +3564,8 @@
               : 'bg-sky-500/10 border-sky-500/30 text-sky-200';
             return `
               <div class="rounded-xl border px-3.5 py-2.5 text-xs ${cls}">
-                <div class="font-semibold">${f.title}</div>
-                <div class="opacity-85 mt-0.5">${f.detail}</div>
+                <div class="font-semibold">${escapeHtml(f.title)}</div>
+                <div class="opacity-85 mt-0.5">${escapeHtml(f.detail)}</div>
               </div>
             `;
           }).join('')
@@ -3336,12 +3611,12 @@
           const scoreCls = h.overall >= 85 ? 'text-emerald-400' : (h.overall >= 70 ? 'text-sky-400' : 'text-amber-400');
           return `
             <tr class="hover:bg-slate-800/40">
-              <td class="px-5 py-3 font-medium text-slate-200">${h.title}</td>
-              <td class="px-4 py-3 text-xs text-slate-400">${h.category}</td>
+              <td class="px-5 py-3 font-medium text-slate-200">${escapeHtml(h.title)}</td>
+              <td class="px-4 py-3 text-xs text-slate-400">${escapeHtml(h.category)}</td>
               <td class="px-4 py-3 text-right font-mono font-bold ${scoreCls}">${h.overall}</td>
               <td class="px-4 py-3 text-right font-mono text-sky-300">${h.procScore}/60</td>
               <td class="px-4 py-3 text-right font-mono text-amber-300">${h.techScore}/40</td>
-              <td class="px-5 py-3 text-right text-xs text-slate-400 font-mono">${h.time}</td>
+              <td class="px-5 py-3 text-right text-xs text-slate-400 font-mono">${escapeHtml(h.time)}</td>
             </tr>
           `;
         }).join('');
@@ -3424,9 +3699,9 @@
       const grid = document.getElementById('phoneticGrid');
       const keys = Object.keys(PHONETIC_MAP);
       grid.innerHTML = keys.map(k => `
-        <button data-word="${PHONETIC_MAP[k]}" class="phon-card p-2 rounded-xl bg-slate-900/80 hover:bg-sky-500/20 border border-slate-800 hover:border-sky-500/40 text-center transition-colors">
-          <div class="font-mono font-bold text-base text-sky-400">${k}</div>
-          <div class="text-[11px] text-slate-300 mt-0.5 truncate">${PHONETIC_MAP[k]}</div>
+        <button data-word="${escapeHtml(PHONETIC_MAP[k])}" class="phon-card p-2 rounded-xl bg-slate-900/80 hover:bg-sky-500/20 border border-slate-800 hover:border-sky-500/40 text-center transition-colors">
+          <div class="font-mono font-bold text-base text-sky-400">${escapeHtml(k)}</div>
+          <div class="text-[11px] text-slate-300 mt-0.5 truncate">${escapeHtml(PHONETIC_MAP[k])}</div>
         </button>
       `).join('');
       grid.querySelectorAll('.phon-card').forEach(btn => {
@@ -3870,8 +4145,8 @@
       document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
       document.getElementById('cancelSettingsBtn').addEventListener('click', closeSettings);
       document.getElementById('saveSettingsBtn').addEventListener('click', () => {
-        cfg.callsign = (cfgCs.value.trim().toUpperCase() || 'VH-SPT');
-        cfg.aircraftType = (document.getElementById('cfgType').value.trim() || 'SportCruiser');
+        cfg.callsign = sanitizeCallsign(cfgCs.value);
+        cfg.aircraftType = sanitizeAircraftType(document.getElementById('cfgType').value);
         cfg.pob = Math.max(1, Math.min(10, parseInt(document.getElementById('cfgPob').value, 10) || 1));
         cfg.sfx = document.getElementById('cfgSfx').checked;
         cfg.voiceName = document.getElementById('cfgVoice').value;
