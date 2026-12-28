@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.6.1" />
+  <meta name="app-version" content="v2.6.2" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v2.6.1) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v2.6.2) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -231,51 +231,56 @@
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/90">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Brand -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 md:py-0 md:h-16 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3">
+      <!-- Line 1 (Mobile) / Left (Desktop): Brand & Version -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
-          <i data-lucide="radio" class="w-5 h-5 text-sky-400"></i>
+        <div class="w-8 h-8 md:w-9 md:h-9 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="radio" class="w-4 h-4 md:w-5 md:h-5 text-sky-400"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.1</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.2</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shrink-0" aria-label="Main navigation">
-        <button data-tab="practice" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-500/30">
-          <i data-lucide="mic" class="w-3.5 h-3.5"></i>
-          <span>Practice</span>
-        </button>
-        <button data-tab="history" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
-          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
-          <span>History</span>
-          <span id="historyBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
-        </button>
-        <button data-tab="reference" class="nav-tab px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
-          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Reference</span>
-          <span class="sm:hidden">Ref</span>
-        </button>
-      </nav>
+      <!-- Line 2 (Mobile) / Right (Desktop): Primary Controls -->
+      <div class="flex items-center justify-between md:justify-end gap-2 w-full md:w-auto">
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 shrink-0" aria-label="Main navigation">
+          <button data-tab="practice" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 bg-sky-500/20 text-sky-300 border border-sky-500/30">
+            <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+            <span>Practice</span>
+          </button>
+          <button data-tab="history" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+            <span>History</span>
+            <span id="historyBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-slate-800 text-slate-300 font-mono">0</span>
+          </button>
+          <button data-tab="reference" class="nav-tab px-2.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Reference</span>
+            <span class="sm:hidden">Ref</span>
+          </button>
+        </nav>
 
-      <!-- CPL Exam Mode Toggle -->
-      <button id="examModeBtn" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 text-xs font-medium transition-colors shrink-0" title="Hide model-call hints until after scoring">
-        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400" id="examModeIcon"></i>
-        <span id="examModeLabel">Exam Mode</span>
-      </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- CPL Exam Mode Toggle -->
+          <button id="examModeBtn" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-300 text-xs font-medium transition-colors shrink-0" title="Hide model-call hints until after scoring">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400" id="examModeIcon"></i>
+            <span id="examModeLabel">Exam Mode</span>
+          </button>
 
-      <!-- Aircraft / Callsign Settings Button -->
-      <button id="openSettingsBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 transition-colors text-xs sm:text-sm shrink-0" title="Configure aircraft callsign & radio settings">
-        <i data-lucide="plane" class="w-3.5 h-3.5 text-amber-400"></i>
-        <span id="headerCallsign" class="font-mono font-semibold text-amber-300">VH-SPT</span>
-        <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-400 hidden sm:inline"></i>
-      </button>
+          <!-- Aircraft / Callsign Settings Button -->
+          <button id="openSettingsBtn" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 transition-colors text-xs sm:text-sm shrink-0" title="Configure aircraft callsign & radio settings">
+            <i data-lucide="plane" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="headerCallsign" class="font-mono font-semibold text-amber-300">VH-SPT</span>
+            <i data-lucide="settings-2" class="w-3.5 h-3.5 text-slate-400 hidden sm:inline"></i>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -1048,7 +1053,7 @@
 
   <!-- Version & Reference Footer -->
   <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
-    <div id="footerVersionText">CASA Radio Stack v2.6.1 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <div id="footerVersionText">CASA Radio Stack v2.6.2 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
     <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
   </footer>
 
@@ -4944,11 +4949,12 @@
 
     // ================= APP VERSION & CHANGELOG =================
     const APP_VERSION = {
-      version: 'v2.6.1',
+      version: 'v2.6.2',
       buildDate: '2026-12-28',
       ersaRef: 'ERSA 26 NOV 2026',
       casaRef: 'AC 91-35 v1.1',
       changelog: [
+        { ver: 'v2.6.2', date: '2026-12-28', notes: 'Split mobile header into two rows (title + version on line 1, navigation & callsign controls on line 2).' },
         { ver: 'v2.6.1', date: '2026-12-28', notes: 'Fixed runway designation orientation on all airfield diagrams (threshold numbers now match landing heading) and fixed misplaced ATC reply entries.' },
         { ver: 'v2.6.0', date: '2026-12-28', notes: 'Added HTML version metadata, header/footer version badge, Settings build readout, and Changelog modal. Fixed voice STT phonetic callsign collapse scoring.' },
         { ver: 'v2.5.0', date: '2026-12-28', notes: 'Added 4 CTAF departure scenarios (34 total) and 6 CTAF/Class G scenarios including Gawler gliding inbound and Whyalla AWIS (133.325).' },
