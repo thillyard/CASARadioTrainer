@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.7.5" />
+  <meta name="app-version" content="v2.7.6" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v2.7.5) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v2.7.6) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.7.5</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.7.6</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1211,7 +1211,7 @@
 
   <!-- Version & Reference Footer -->
   <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
-    <div id="footerVersionText">CASA Radio Stack v2.7.5 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <div id="footerVersionText">CASA Radio Stack v2.7.6 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
     <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
   </footer>
 
@@ -1527,8 +1527,45 @@
       return result.join(' ');
     }
 
+    // Converts STT numeric formats (e.g. "2/1", "21L", "127.15", "3,500", "1018") into spoken aviation words
+    function convertDigitsToAviationWords(str) {
+      if (!str) return '';
+      const dMap = { '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'niner' };
+      const spell = (digits) => digits.split('').map(c => dMap[c] || c).join(' ');
+
+      let out = String(str);
+      // 1. Slashes between single digits (e.g. "2/1" -> "two one", "0/3" -> "zero three")
+      out = out.replace(/\b(\d)\s*\/\s*(\d)\b/g, (_, a, b) => `${spell(a)} ${spell(b)}`);
+      // 2. Comma-formatted thousands/hundreds altitudes (e.g. "3,500" -> "three thousand five hundred", "10,000" -> "one zero thousand")
+      out = out.replace(/\b(\d{1,2}),(000|500)\b/g, (_, th, rest) => {
+        const thWord = th === '10' ? 'one zero' : (dMap[th] || spell(th));
+        return rest === '500' ? `${thWord} thousand five hundred` : `${thWord} thousand`;
+      });
+      // 3. Remove remaining thousands commas (e.g. "4,200" -> "4200")
+      out = out.replace(/(\d),(\d{3})\b/g, '$1$2');
+      // 4. VHF / decimal numbers (e.g. "127.15" -> "one two seven decimal one five")
+      out = out.replace(/\b(\d+)\.(\d+)\b/g, (_, left, right) => `${spell(left)} decimal ${spell(right)}`);
+      // 5. Runway designators with L/R/C suffix (e.g. "21L" -> "two one left", "03R" -> "zero three right")
+      out = out.replace(/\b(\d{2})([lLrRcC])\b/g, (_, num, side) => {
+        const s = side.toUpperCase();
+        const sideWord = s === 'L' ? 'left' : (s === 'R' ? 'right' : 'centre');
+        return `${spell(num)} ${sideWord}`;
+      });
+      // 6. Plain whole thousands / half-thousands without commas (e.g. "3500", "4000", "10000")
+      out = out.replace(/\b(10|1|2|3|4|5|6|7|8|9)(000|500)\b/g, (m, th, rest, offset, full) => {
+        const before = full.slice(Math.max(0, offset - 12), offset).toLowerCase();
+        if (before.includes('squawk')) return spell(m);
+        const thWord = th === '10' ? 'one zero' : (dMap[th] || spell(th));
+        return rest === '500' ? `${thWord} thousand five hundred` : `${thWord} thousand`;
+      });
+      // 7. All remaining digit runs (e.g. "21" -> "two one", "1018" -> "one zero one eight", "7600" -> "seven six zero zero")
+      out = out.replace(/\b\d+\b/g, (m) => spell(m));
+      return out.replace(/\s+/g, ' ').trim();
+    }
+
     function normalizeText(str) {
-      const base = (str || '').toLowerCase()
+      const base = String(str || '').toLowerCase()
+        .replace(/\b(\d)\s*\/\s*(\d)\b/g, '$1 $2')
         .replace(/['’]/g, '')
         .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, ' ')
         .replace(/\s+/g, ' ')
@@ -3623,7 +3660,7 @@
         }
         const cleaned = combined.replace(/\s+/g, ' ').trim();
         if (cleaned) {
-          input.value = cleaned;
+          input.value = convertDigitsToAviationWords(cleaned);
           lastTxFromVoice = true;
           setMicDiag('HEARING', 'green');
         }
@@ -5426,11 +5463,12 @@
 
     // ================= APP VERSION & CHANGELOG =================
     const APP_VERSION = {
-      version: 'v2.7.5',
+      version: 'v2.7.6',
       buildDate: '2026-12-28',
       ersaRef: 'ERSA 26 NOV 2026',
       casaRef: 'AC 91-35 v1.1',
       changelog: [
+        { ver: 'v2.7.6', date: '2026-12-28', notes: 'Converted live STT numbers and slash-formatted runways (e.g. 2/1, 21L, 127.15, 3,500, 1018) directly into spoken aviation words.' },
         { ver: 'v2.7.5', date: '2026-12-28', notes: 'Boosted VHF squelch bursts, AFRU tone, and PTT press/release clicks; restored missing PTT-press click in startRecording().' },
         { ver: 'v2.7.4', date: '2026-12-28', notes: 'Displayed scenario-specific ATIS/AWIS frequencies in the scenario list, briefing header, and ATIS/AWIS standby badge (hidden in Exam Mode).' },
         { ver: 'v2.7.3', date: '2026-12-28', notes: 'Upgraded STT place-name matching with phonetic skeleton scoring, sliding 2-word split recovery, expanded homophone aliases, and automatic custom-location support.' },
