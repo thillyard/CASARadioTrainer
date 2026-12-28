@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.7.4" />
+  <meta name="app-version" content="v2.7.5" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v2.7.4) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v2.7.5) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.7.4</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.7.5</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1211,7 +1211,7 @@
 
   <!-- Version & Reference Footer -->
   <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
-    <div id="footerVersionText">CASA Radio Stack v2.7.4 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <div id="footerVersionText">CASA Radio Stack v2.7.5 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
     <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
   </footer>
 
@@ -2947,11 +2947,11 @@
       }
       utter.rate = (parseFloat(cfg.voiceRate) || 1.0) * 1.02;
       utter.pitch = 0.98;
-      utter.onstart = () => playSquelchBurst(0.06, 0.03);
+      utter.onstart = () => playSquelchBurst(0.11, 0.14);
       const playedStation = atisStation;
       const playedCode = st.type === 'AWIS' ? 'WX' : d.letter;
       utter.onend = () => {
-        playSquelchBurst(0.08, 0.035);
+        playSquelchBurst(0.16, 0.18);
         if (!atisPlaying) return; // Stopped/tuned away mid-broadcast — do NOT mark as copied
         atisCopied[playedStation] = playedCode;
         renderAtisPanel();
@@ -3044,8 +3044,8 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(1000, now); // Standard Australian AFRU ~1 kHz beep
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.085, now + 0.015);
-        gain.gain.setValueAtTime(0.085, now + 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+        gain.gain.setValueAtTime(0.18, now + 0.28);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -3251,18 +3251,42 @@
       const ctx = ensureAudioCtx();
       if (!ctx) return;
       try {
+        if (ctx.state === 'suspended') ctx.resume();
         const now = ctx.currentTime;
+        // Crisp mechanical PTT microswitch chirp
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(isStart ? 1150 : 880, now);
-        osc.frequency.exponentialRampToValueAtTime(isStart ? 900 : 520, now + 0.045);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isStart ? 1420 : 960, now);
+        osc.frequency.exponentialRampToValueAtTime(isStart ? 680 : 340, now + 0.055);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
-        osc.stop(now + 0.06);
+        osc.stop(now + 0.08);
+
+        // Short VHF carrier squelch snap/tail
+        const snapDur = isStart ? 0.06 : 0.13;
+        const len = Math.max(1, Math.floor(ctx.sampleRate * snapDur));
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1);
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = isStart ? 1750 : 1400;
+        filter.Q.value = 1.0;
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.001, now + 0.01);
+        nGain.gain.linearRampToValueAtTime(isStart ? 0.14 : 0.17, now + 0.025);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.01 + snapDur);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now + 0.01);
+        noise.stop(now + 0.02 + snapDur);
       } catch (e) {}
     }
 
@@ -3359,11 +3383,12 @@
     }
 
     // Subtle band-passed VHF squelch burst (no external audio files)
-    function playSquelchBurst(duration = 0.08, gainAmt = 0.035) {
+    function playSquelchBurst(duration = 0.14, gainAmt = 0.16) {
       if (!cfg.radioStatic) return;
       const ctx = ensureAudioCtx();
       if (!ctx) return;
       try {
+        if (ctx.state === 'suspended') ctx.resume();
         const sampleRate = ctx.sampleRate;
         const length = Math.max(1, Math.floor(sampleRate * duration));
         const buffer = ctx.createBuffer(1, length, sampleRate);
@@ -3376,13 +3401,14 @@
 
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.frequency.value = 1650;
-        filter.Q.value = 2.1;
+        filter.frequency.value = 1450;
+        filter.Q.value = 0.95;
 
         const gain = ctx.createGain();
         const now = ctx.currentTime;
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(gainAmt, now + 0.012);
+        gain.gain.linearRampToValueAtTime(gainAmt, now + 0.015);
+        gain.gain.setValueAtTime(gainAmt * 0.85, now + duration * 0.65);
         gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
         noise.connect(filter);
@@ -3414,8 +3440,8 @@
         utter.rate = Math.max(0.75, Math.min(1.4, (rate !== null ? rate : baseRate)));
         utter.pitch = pitch;
 
-        utter.onstart = () => playSquelchBurst(0.06, 0.03);
-        utter.onend = () => playSquelchBurst(0.08, 0.04);
+        utter.onstart = () => playSquelchBurst(0.11, 0.14);
+        utter.onend = () => playSquelchBurst(0.16, 0.18);
 
         window.speechSynthesis.speak(utter);
       } catch (e) {
@@ -3558,6 +3584,7 @@
       }
 
       isRecording = true;
+      playRadioClick(true);
       txStartTime = Date.now();
       txDurationSec = 0;
       updatePttUi(true);
@@ -5399,11 +5426,12 @@
 
     // ================= APP VERSION & CHANGELOG =================
     const APP_VERSION = {
-      version: 'v2.7.4',
+      version: 'v2.7.5',
       buildDate: '2026-12-28',
       ersaRef: 'ERSA 26 NOV 2026',
       casaRef: 'AC 91-35 v1.1',
       changelog: [
+        { ver: 'v2.7.5', date: '2026-12-28', notes: 'Boosted VHF squelch bursts, AFRU tone, and PTT press/release clicks; restored missing PTT-press click in startRecording().' },
         { ver: 'v2.7.4', date: '2026-12-28', notes: 'Displayed scenario-specific ATIS/AWIS frequencies in the scenario list, briefing header, and ATIS/AWIS standby badge (hidden in Exam Mode).' },
         { ver: 'v2.7.3', date: '2026-12-28', notes: 'Upgraded STT place-name matching with phonetic skeleton scoring, sliding 2-word split recovery, expanded homophone aliases, and automatic custom-location support.' },
         { ver: 'v2.7.2', date: '2026-12-28', notes: 'Removed penalty for omitting "right" on published right-hand circuit calls (Goolwa RWY 01 & generated CTAF base calls).' },
