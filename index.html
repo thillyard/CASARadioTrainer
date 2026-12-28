@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.0.7" />
+  <meta name="app-version" content="v3.1.6" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.0.7) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.1.6) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.0.7</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.1.6</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -339,12 +339,12 @@
               <button data-cat="Emergency" class="cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700 hover:text-slate-200 transition-colors">Emergency</button>
             </div>
 
-            <!-- Continuous Flight Chains (Sorties) -->
+            <!-- Full Flight Exercises (Multi-Leg Routes) -->
             <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-2.5 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-semibold flex items-center gap-1">
                   <i data-lucide="route" class="w-3 h-3"></i>
-                  Flight Chains (Sorties)
+                  Full Flight Exercises
                 </span>
                 <span id="sortieActiveTag" class="hidden text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ACTIVE</span>
               </div>
@@ -353,7 +353,17 @@
                 <button type="button" data-sortie="NOCTAF-REMOTE" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-[10px] font-mono text-slate-200 transition-colors">No-CTAF</button>
                 <button type="button" data-sortie="CLASSD-LOCAL" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-[10px] font-mono text-slate-200 transition-colors">Class D</button>
                 <button type="button" data-sortie="CLASSC-DEP" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-[10px] font-mono text-slate-200 transition-colors">Class C</button>
-                <button type="button" data-sortie="XC-NAV" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-[10px] font-mono text-slate-200 transition-colors">XC Nav</button>
+              </div>
+              <div class="pt-1.5 border-t border-slate-800/80 space-y-1.5">
+                <div class="flex items-center justify-between text-[9px] font-mono uppercase tracking-wider text-sky-300">
+                  <span>Cross-Country (XC Nav)</span>
+                  <button type="button" id="xcRandRouteBtn" class="text-sky-400 hover:text-sky-200">↻ Random Pair</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select id="xcOriginSelect" class="rounded bg-slate-900 border border-slate-700 px-1.5 py-1 text-[10px] font-mono text-slate-100 outline-none focus:border-sky-500"></select>
+                  <select id="xcDestSelect" class="rounded bg-slate-900 border border-slate-700 px-1.5 py-1 text-[10px] font-mono text-slate-100 outline-none focus:border-sky-500"></select>
+                </div>
+                <button type="button" id="startXcNavBtn" class="w-full py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-[10px] font-mono font-semibold text-sky-200 transition-colors">Start XC Route →</button>
               </div>
             </div>
 
@@ -662,13 +672,7 @@
                 <span id="atisTunedBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">STANDBY</span>
                 <span id="atisCopiedBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-800 text-slate-400 border border-slate-700">NOT COPIED</span>
               </div>
-              <div id="atisStationRow" class="flex items-center gap-1.5">
-                <button id="atisStationYppf" type="button" class="atis-stn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-300">YPPF</button>
-                <button id="atisStationYpad" type="button" class="atis-stn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-slate-200">YPAD</button>
-                <button id="atisStationYksc" type="button" class="atis-stn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-slate-200">YKSC</button>
-                <button id="atisStationYwha" type="button" class="atis-stn px-2 py-0.5 rounded text-[10px] font-mono font-semibold border border-slate-700 bg-slate-800/80 text-slate-400 hover:text-slate-200">YWHA</button>
-              </div>
-            </div>
+</div>
 
             <!-- Collapsible ATIS Receiver Body (shown ONLY when tuned to 120.90 / 134.50 / 127.45) -->
             <div id="atisPanelBody" class="hidden space-y-3">
@@ -1195,6 +1199,7 @@
               <option value="LH">LH Circuit</option>
               <option value="RH">RH Circuit</option>
             </select>
+            <input id="locRhRunways" type="text" maxlength="32" placeholder="RH RWYs (e.g. 21 or 01,09,34)" title="Comma-separated runways with right-hand circuits" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono uppercase" />
             <input id="locElev" type="number" min="0" max="10000" placeholder="Elev ft (56)" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono" />
             <input id="locAwis" type="number" step="0.025" min="118" max="136.975" placeholder="AWIS (opt)" class="rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-3 py-2 text-xs text-slate-100 font-mono" />
             <label class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 cursor-pointer">
@@ -1465,11 +1470,14 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.0.7',
+      version: 'v3.1.6',
       buildDate: '2026-12-28',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.1.6', date: '2026-12-28', notes: 'Added per-runway circuit directions (circuitByRwy, e.g. YADG 21 RH / 03 LH, YGWA 01/09/34 RH, YPPF 21R/03R RH) editable in Setup via RH Runways, and updated MFD diagram to draw all published runways with parallel-runway separation and active runway highlighting.' },
+        { ver: 'v3.1.1', date: '2026-12-28', notes: 'Restored mouse-wheel scrolling and direct typing on Standby MHz (±1) & kHz (±0.025) inputs, restored ATIS/AWIS quick-tune station buttons (YPPF, YPAD, YKSC, YWHA), live TUNED badge, and Loop playback.' },
+        { ver: 'v3.1.0', date: '2026-12-28', notes: 'Renamed Flight Chains to Full Flight Exercises. Upgraded XC Nav into a true point-to-point route (Origin → Destination) with automatic per-leg airfield switching and airspace-transition legs (CTAF, No-CTAF, Class D, Class C).' },
         { ver: 'v3.0.7', date: '2026-12-28', notes: 'Synced scenario descriptions, titles, model calls & list cards immediately with the allotted wind/weather runway on ↻ New WX; appended dynamic weather-to-runway note in briefing descriptions and replaced hardcoded cross-runway 08 in hold-short scenario.' },
         { ver: 'v3.0.6', date: '2026-12-28', notes: 'Restored all TTS playback & control button bindings (Play Model, Play ATC Reply, Incoming ATC, ATIS Play/New/Reveal/Pad, Load Model, Test Voice, Retry/Next/Random scenario, XPDR VFR/IDENT/CLR, Clear History, Export/Reset Pack, Changelog, Cancel Settings) and hardened speechSynthesis.cancel()/resume() timing.' },
         { ver: 'v3.0.5', date: '2026-12-28', notes: 'Verified & amended call templates against CASA non-controlled radio guidance, Airservices SARTIME/Class D tips & AIP GEN 3.4: SARTIME details two-step initial call, "transmitting blind due to receiver failure", VFR Class C Delivery wording, glider winch caution, holding-point vacate note, Area VHF preference over 126.7, and MAYDAY callsign emphasis.' },
@@ -1505,8 +1513,8 @@
     // Verified Australian aerodrome profiles across all airspace types + generic No-CTAF strips
     const DEFAULT_AIRFIELDS = [
       // Class G — CTAF
-      { icao: 'YADG', name: 'Aldinga', state: 'SA', airspaceType: 'CTAF', freq: '127.15', fiaName: 'Adelaide Centre', fiaFreq: '130.45', atisFreq: '', hasAfru: false, noCtaf: false, runway: '21', runways: ['03/21', '14/32'], circuit: 'RH', elev: 110, landmark: 'Port Willunga', gliderOps: false },
-      { icao: 'YGWA', name: 'Goolwa', state: 'SA', airspaceType: 'CTAF', freq: '126.95', fiaName: 'Adelaide Centre', fiaFreq: '130.45', atisFreq: '', hasAfru: false, noCtaf: false, runway: '01', runways: ['01/19', '09/27', '16/34'], circuit: 'RH', elev: 104, landmark: 'Goolwa Barrage', gliderOps: false },
+      { icao: 'YADG', name: 'Aldinga', state: 'SA', airspaceType: 'CTAF', freq: '127.15', fiaName: 'Adelaide Centre', fiaFreq: '130.45', atisFreq: '', hasAfru: false, noCtaf: false, runway: '21', runways: ['03/21', '14/32'], circuit: 'LH', circuitByRwy: { '03': 'LH', '21': 'RH', '14': 'LH', '32': 'LH' }, elev: 110, landmark: 'Port Willunga', gliderOps: false },
+      { icao: 'YGWA', name: 'Goolwa', state: 'SA', airspaceType: 'CTAF', freq: '126.95', fiaName: 'Adelaide Centre', fiaFreq: '130.45', atisFreq: '', hasAfru: false, noCtaf: false, runway: '01', runways: ['01/19', '09/27', '16/34'], circuit: 'LH', circuitByRwy: { '01': 'RH', '19': 'LH', '09': 'RH', '27': 'LH', '16': 'LH', '34': 'RH' }, elev: 104, landmark: 'Goolwa Barrage', gliderOps: false },
       { icao: 'YMBD', name: 'Murray Bridge', state: 'SA', airspaceType: 'CTAF', freq: '127.50', fiaName: 'Adelaide Centre', fiaFreq: '130.45', atisFreq: '', hasAfru: false, noCtaf: false, runway: '02', runways: ['02/20', '09/27'], circuit: 'LH', elev: 157, landmark: 'Monarto', gliderOps: false },
       { icao: 'YGAW', name: 'Gawler', state: 'SA', airspaceType: 'CTAF', freq: '126.55', fiaName: 'Adelaide Centre', fiaFreq: '130.45', atisFreq: '', hasAfru: false, noCtaf: false, runway: '05', runways: ['05/23', '13/31'], circuit: 'LH', elev: 165, landmark: 'Gawler River', gliderOps: true },
       { icao: 'YKSC', name: 'Kingscote', state: 'SA', airspaceType: 'CTAF', freq: '126.00', fiaName: 'Melbourne Centre', fiaFreq: '123.05', atisFreq: '127.45', hasAfru: true, noCtaf: false, runway: '19', runways: ['01/19', '06/24', '15/33'], circuit: 'LH', elev: 24, landmark: 'Cape Jervis', gliderOps: false },
@@ -1516,7 +1524,7 @@
       { icao: 'ZALA', name: 'Warrina Strip', state: 'GEN', airspaceType: 'NO_CTAF', freq: '130.45', fiaName: 'Adelaide Centre', fiaFreq: '130.45', atisFreq: '', hasAfru: false, noCtaf: true, multicom: '126.70', runway: '18', runways: ['18/36'], circuit: 'LH', elev: 320, landmark: 'the river crossing', gliderOps: false },
       { icao: 'ZMLT', name: 'Redgum ALA', state: 'GEN', airspaceType: 'NO_CTAF', freq: '126.70', fiaName: 'Melbourne Centre', fiaFreq: '123.05', atisFreq: '', hasAfru: false, noCtaf: true, multicom: '126.70', runway: '09', runways: ['09/27'], circuit: 'LH', elev: 480, landmark: 'the ridge highway', gliderOps: false },
       // Class D (Towered)
-      { icao: 'YPPF', name: 'Parafield', state: 'SA', airspaceType: 'CLASS_D', freq: '118.70', twrFreq: '118.70', gndFreq: '119.90', atisFreq: '120.90', fiaName: 'Adelaide Centre', fiaFreq: '130.45', hasAfru: true, noCtaf: false, runway: '21L', runways: ['03L/21R', '03R/21L', '08/26'], circuit: 'LH', elev: 57, landmark: 'Elizabeth', gliderOps: false },
+      { icao: 'YPPF', name: 'Parafield', state: 'SA', airspaceType: 'CLASS_D', freq: '118.70', twrFreq: '118.70', gndFreq: '119.90', atisFreq: '120.90', fiaName: 'Adelaide Centre', fiaFreq: '130.45', hasAfru: true, noCtaf: false, runway: '21L', runways: ['03L/21R', '03R/21L', '08/26'], circuit: 'LH', circuitByRwy: { '03L': 'LH', '21R': 'RH', '03R': 'RH', '21L': 'LH', '08': 'LH', '26': 'LH' }, elev: 57, landmark: 'Elizabeth', gliderOps: false },
       { icao: 'YSBK', name: 'Bankstown', state: 'NSW', airspaceType: 'CLASS_D', freq: '132.80', twrFreq: '132.80', gndFreq: '119.90', atisFreq: '120.90', fiaName: 'Sydney Centre', fiaFreq: '124.55', hasAfru: false, noCtaf: false, runway: '29C', runways: ['11L/29R', '11C/29C', '11R/29L'], circuit: 'LH', elev: 29, landmark: 'Prospect Reservoir', gliderOps: false },
       { icao: 'YMMB', name: 'Moorabbin', state: 'VIC', airspaceType: 'CLASS_D', freq: '118.10', twrFreq: '118.10', gndFreq: '119.90', atisFreq: '120.90', fiaName: 'Melbourne Centre', fiaFreq: '123.05', hasAfru: false, noCtaf: false, runway: '35L', runways: ['17L/35R', '17R/35L', '13/31'], circuit: 'LH', elev: 50, landmark: 'Brighton', gliderOps: false },
       // Class C (Major Controlled)
@@ -1958,6 +1966,7 @@
         runway: rwy,
         runways: Array.isArray(raw.runways) && raw.runways.length ? raw.runways : [pair],
         circuit: raw.circuit === 'RH' ? 'RH' : 'LH',
+        circuitByRwy: (raw.circuitByRwy && typeof raw.circuitByRwy === 'object') ? raw.circuitByRwy : undefined,
         elev: Math.max(-50, Math.min(8000, parseInt(raw.elev, 10) || 100)),
         landmark: String(raw.landmark || 'the highway').slice(0, 32),
         gliderOps: Boolean(raw.gliderOps),
@@ -2014,6 +2023,12 @@
       const ovs = customPack.airfieldOverrides || {};
       const builtins = DEFAULT_AIRFIELDS.map(a => ovs[a.icao] ? { ...a, ...ovs[a.icao], _hasOverride: true } : a);
       return [...builtins, ...(customPack.locations || [])];
+    }
+    function getCircuitForRunway(loc, rwy) {
+      if (!loc) return 'LH';
+      const key = String(rwy || loc.runway || '').toUpperCase().trim();
+      if (loc.circuitByRwy && loc.circuitByRwy[key]) return loc.circuitByRwy[key];
+      return loc.circuit || 'LH';
     }
     function getRunwayOptionsForLocation(loc) {
       const set = new Set();
@@ -2102,7 +2117,8 @@
       if (typeof str !== 'string') return str;
       const cs = cfg.callsign || 'VH-SPT';
       const rwy = state.env.activeRwy || loc.runway || '21';
-      const circuitWord = loc.circuit === 'RH' ? 'right-hand' : 'left-hand';
+      const activeCct = getCircuitForRunway(loc, rwy);
+      const circuitWord = activeCct === 'RH' ? 'right-hand' : 'left-hand';
       const map = {
         '{LOC}': loc.name,
         '{ICAO}': loc.icao,
@@ -2117,7 +2133,7 @@
         '{QNH_WORDS}': digitsToAviation(String(state.env.qnh || 1018)),
         '{ALT}': String(customPack.defaultAlt || 3500),
         '{CIRCUIT}': circuitWord,
-        '{CIRCUIT_SHORT}': loc.circuit || 'LH',
+        '{CIRCUIT_SHORT}': activeCct,
         '{FIA}': loc.fiaName || 'Adelaide Centre',
         '{FIA_FREQ}': loc.fiaFreq || '130.45',
         '{ELEV}': String(loc.elev || 100),
@@ -2928,6 +2944,31 @@
       if (mhzEl) mhzEl.value = parts.mhz;
       if (khzEl) khzEl.value = parts.khz;
     }
+    function stopAtisAutoLoop(cancelSpeech = true) {
+      if (state.atis.autoLoopTimer) {
+        clearInterval(state.atis.autoLoopTimer);
+        state.atis.autoLoopTimer = null;
+      }
+      const lbl = document.getElementById('atisLoopLabel');
+      if (lbl) lbl.textContent = 'Loop';
+      if (cancelSpeech && ('speechSynthesis' in window)) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    }
+    function startAtisAutoLoop() {
+      stopAtisAutoLoop(false);
+      if (!state.atis.currentText) return;
+      speakText(state.atis.currentText);
+      const lbl = document.getElementById('atisLoopLabel');
+      if (lbl) lbl.textContent = 'Stop';
+      state.atis.autoLoopTimer = setInterval(() => {
+        if (state.atis.currentText && state.atis.tunedIcao) {
+          speakText(state.atis.currentText);
+        } else {
+          stopAtisAutoLoop(false);
+        }
+      }, 13500);
+    }
     function renderAtisPanel() {
       const panel = document.getElementById('atisPanelCard');
       const stLabel = document.getElementById('atisStationTitle');
@@ -2937,17 +2978,60 @@
       const sc = getActiveScenario();
       const atisFreq = sc.atisFreq || loc.atisFreq;
       if (stLabel) stLabel.textContent = atisFreq ? `${loc.name} (${atisFreq})` : 'No local ATIS/AWIS';
-      if (!loc.atisFreq) {
+      // Check if COM 1 active freq matches ANY airfield's ATIS/AWIS frequency
+      const tunedAd = getAllAirfields().find(a => a.atisFreq && freqMatches(state.radio.activeFreq, a.atisFreq));
+      const badgeEl = document.getElementById('atisTunedBadge');
+      if (badgeEl) {
+        badgeEl.textContent = tunedAd ? `TUNED · ${tunedAd.icao}` : 'STANDBY';
+        badgeEl.classList.toggle('text-emerald-300', Boolean(tunedAd));
+        badgeEl.classList.toggle('border-emerald-500/40', Boolean(tunedAd));
+      }
+      const displayLoc = tunedAd || loc;
+      panel.classList.remove('hidden');
+      const panelBody = document.getElementById('atisPanelBody');
+      const statusLine = document.getElementById('atisStatusLine');
+      if (!displayLoc.atisFreq) {
         state.atis.currentText = '';
         if (body) body.textContent = '';
-        panel.classList.add('hidden');
+        if (panelBody) panelBody.classList.add('hidden');
+        if (stLabel) stLabel.textContent = 'Tune COM 1 to an ATIS/AWIS freq';
+        if (statusLine) statusLine.textContent = 'No ATIS/AWIS at this aerodrome';
+        const infoElNone = document.getElementById('atisInfoLetter');
+        if (infoElNone) infoElNone.textContent = '—';
+        if (state.atis.tunedIcao) { state.atis.tunedIcao = null; stopAtisAutoLoop(true); }
         return;
       }
+      if (panelBody) panelBody.classList.remove('hidden');
+      if (!state.env.atisLetter) {
+        const letters = 'ABCDEFGHJKLMNPQRSTUV';
+        state.env.atisLetter = letters[Math.floor(Math.random() * letters.length)];
+      }
+      if (statusLine) {
+        statusLine.textContent = tunedAd
+          ? `Tuned to ${displayLoc.atisFreq} MHz — press Listen or Show Text`
+          : `Ready — tune ${displayLoc.atisFreq} MHz or press Listen`;
+      }
+      if (stLabel) stLabel.textContent = `${displayLoc.name} (${displayLoc.atisFreq})`;
+      const infoEl = document.getElementById('atisInfoLetter');
+      if (infoEl) infoEl.textContent = state.env.atisLetter || 'C';
       const windSpeech = state.env.windSpd === 0 ? 'Wind calm.' : `Wind ${digitsToAviation(String(state.env.windDir).padStart(3,'0'))} degrees ${state.env.windSpd} knots.`;
-      const txt = `${loc.name} information ${PHONETIC_MAP[state.env.atisLetter] || 'Charlie'}. ${windSpeech} Runway ${digitsToAviation(state.env.activeRwy)}. QNH ${digitsToAviation(String(state.env.qnh))}.`;
+      const txt = `${displayLoc.name} information ${PHONETIC_MAP[state.env.atisLetter] || 'Charlie'}. ${windSpeech} Runway ${digitsToAviation(state.env.activeRwy)}. QNH ${digitsToAviation(String(state.env.qnh))}.`;
       state.atis.currentText = txt;
       if (body) body.textContent = txt;
       panel.classList.remove('hidden');
+
+      // Auto-play & loop ATIS/AWIS whenever tuned on COM 1; stop when untuned
+      const prevTunedIcao = state.atis.tunedIcao || null;
+      const newTunedIcao = tunedAd ? tunedAd.icao : null;
+      if (newTunedIcao && newTunedIcao !== prevTunedIcao) {
+        state.atis.tunedIcao = newTunedIcao;
+        state.atis.manuallyStopped = false;
+        startAtisAutoLoop();
+      } else if (!newTunedIcao && prevTunedIcao) {
+        state.atis.tunedIcao = null;
+        state.atis.manuallyStopped = false;
+        stopAtisAutoLoop(true);
+      }
     }
     function renderXpdr() {
       const codeEl = document.getElementById('xpdrCodeDisplay');
@@ -3467,16 +3551,36 @@
       const numLow = parseInt(rwyLow, 10) || 3;
       const hdgDeg = (numLow * 10);
 
-      // Draw all runways for this aerodrome (up to 3 pairs, scaled to canvas height)
-      const rwyScale = Math.min(W, H) * 0.56;
+      // Draw ALL published runways for this aerodrome with parallel-runway spacing & active highlight
+      const rwyScale = Math.min(W, H) * 0.60;
       const allPairs = (loc.runways && loc.runways.length) ? loc.runways : [primaryRwyPair];
-      allPairs.slice(1).forEach((pair, idx) => {
+      const activeRwy = String(state.env.activeRwy || loc.runway || '').toUpperCase();
+      // Group parallel pairs by integer heading so L/C/R runways never overlap
+      const hdgGroups = {};
+      allPairs.forEach((pair, idx) => {
         const [b1, b2] = pair.split('/');
         if (!b1 || !b2) return;
-        const bHdg = (parseInt(b1, 10) || 9) * 10;
-        drawRunway(ctx, cx + (idx === 1 ? -18 : 0), cy, Math.round(rwyScale * 0.78), 11, bHdg, b1, b2, '#1E293B');
+        const hNum = (parseInt(b1, 10) || 9) % 18;
+        (hdgGroups[hNum] = hdgGroups[hNum] || []).push({ pair, b1, b2, idx });
       });
-      drawRunway(ctx, cx, cy, Math.round(rwyScale), 15, hdgDeg, rwyLow, rwyHigh, '#334155');
+      const drawEntries = [];
+      Object.values(hdgGroups).forEach(group => {
+        group.forEach((item, gi) => {
+          const offset = (gi - (group.length - 1) / 2) * 26;
+          const isActive = item.b1.toUpperCase() === activeRwy || item.b2.toUpperCase() === activeRwy;
+          drawEntries.push({ ...item, offset, isActive });
+        });
+      });
+      // Draw inactive runways first, then active runway on top
+      drawEntries.sort((a, b) => Number(a.isActive) - Number(b.isActive)).forEach(item => {
+        const bHdg = (parseInt(item.b1, 10) || 9) * 10;
+        const rad = ((bHdg + 90) * Math.PI) / 180;
+        const ox = cx + Math.cos(rad) * item.offset;
+        const oy = cy + Math.sin(rad) * item.offset;
+        const len = Math.round(rwyScale * (item.isActive ? 1.0 : 0.84));
+        const wid = item.isActive ? 15 : 11;
+        drawRunway(ctx, ox, oy, len, wid, bHdg, item.b1, item.b2, item.isActive ? '#475569' : '#1E293B');
+      });
 
       // Aircraft position by mapMode
       const mode = scenario.mapMode || 'inbound';
@@ -3503,7 +3607,7 @@
       ctx.fillText(`${loc.icao} · ${loc.name.toUpperCase()} (${loc.airspaceType})`, 10, 16);
       ctx.fillStyle = '#94A3B8';
       ctx.font = '9px JetBrains Mono, monospace';
-      ctx.fillText(`ELEV ${loc.elev} FT · ${loc.circuit} CCT · RWY ${state.env.activeRwy}`, 10, 29);
+      ctx.fillText(`ELEV ${loc.elev} FT · ${getCircuitForRunway(loc, state.env.activeRwy)} CCT · RWY ${state.env.activeRwy}`, 10, 29);
     }
 
     // =========================================================================
@@ -3603,6 +3707,16 @@
           ${loc.hasAfru ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">AFRU</span>` : ''}
           <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">${loc.elev} ft</span>`;
       }
+      const xcO = document.getElementById('xcOriginSelect');
+      const xcD = document.getElementById('xcDestSelect');
+      if (xcO && xcD) {
+        const all = getAllAirfields();
+        const prevO = xcO.value || state.activeLocationIcao || 'YADG';
+        const prevD = xcD.value || (all.find(a => a.icao !== prevO)?.icao || 'YKSC');
+        const makeOpts = (selected) => all.map(a => `<option value="${escapeHtml(a.icao)}" ${a.icao === selected ? 'selected' : ''}>${escapeHtml(a.icao)} (${escapeHtml(a.airspaceType.replace('_','-'))})</option>`).join('');
+        xcO.innerHTML = makeOpts(prevO);
+        xcD.innerHTML = makeOpts(prevD === prevO ? (all.find(a => a.icao !== prevO)?.icao || prevD) : prevD);
+      }
     }
 
     function renderScenarioList() {
@@ -3676,7 +3790,7 @@
           ['Callsign', cfg.callsign],
           ['Type', cfg.aircraftType],
           ['Airfield', `${sc.loc.icao} · ${sc.loc.name}`],
-          ['Active RWY', `${state.env.activeRwy} (${sc.loc.circuit} CCT)`],
+          ['Active RWY', `${state.env.activeRwy} (${getCircuitForRunway(sc.loc, state.env.activeRwy)} CCT)`],
           ['Station', sc.station],
           ['Freq', cfg.examMode ? 'HIDDEN' : sc.freq],
         ].map(([k, v]) => `<div class="rounded-lg bg-slate-950/70 border border-slate-800 px-2.5 py-1.5"><div class="text-[9px] font-mono uppercase text-slate-500">${k}</div><div class="text-xs font-mono font-semibold text-slate-100 truncate">${escapeHtml(v)}</div></div>`).join('');
@@ -3738,25 +3852,102 @@
       if (modEl) modEl.textContent = sc.modelCall;
     }
 
+    function buildXcLegs(originLoc, destLoc) {
+      const legs = [];
+      const add = (id, locIcao, tag) => legs.push({ id, locIcao, tag });
+
+      // 1. Departure legs by origin airspace class
+      if (originLoc.airspaceType === 'CLASS_C') {
+        add('GEN-C-DEL-REQ', originLoc.icao, 'DEP');
+        add('GEN-C-DEL-RB', originLoc.icao, 'DEP');
+        add('GEN-C-GND-TAXI', originLoc.icao, 'DEP');
+        add('GEN-C-TWR-READY', originLoc.icao, 'DEP');
+      } else if (originLoc.airspaceType === 'CLASS_D') {
+        add('GEN-D-GND-TAXI', originLoc.icao, 'DEP');
+        add('GEN-D-TWR-READY', originLoc.icao, 'DEP');
+        add('GEN-D-TWR-CLR-RB', originLoc.icao, 'DEP');
+        add('GEN-D-DEPART-CHANGE', originLoc.icao, 'EXIT');
+      } else if (originLoc.airspaceType === 'NO_CTAF') {
+        add('GEN-NOCTAF-AREA-TAXI', originLoc.icao, 'DEP');
+        add('GEN-NOCTAF-AREA-DEP', originLoc.icao, 'DEP');
+      } else {
+        add('GEN-CTAF-TAXI', originLoc.icao, 'DEP');
+        add('GEN-CTAF-ROLLING', originLoc.icao, 'DEP');
+      }
+
+      // 2. En-route & airspace transition legs
+      add('GEN-ENR-FLIGHTFOLLOW', originLoc.icao, 'ENR');
+      add('GEN-ENR-POSREP', destLoc.icao, 'ENR');
+
+      // 3. Arrival legs by destination airspace class (with explicit transition call when entering Class C/D)
+      if (destLoc.airspaceType === 'CLASS_C') {
+        add('GEN-C-APP-ENTRY', destLoc.icao, 'TRANS');
+        add('GEN-C-LANDING-RB', destLoc.icao, 'ARR');
+      } else if (destLoc.airspaceType === 'CLASS_D') {
+        add('GEN-D-INBOUND', destLoc.icao, originLoc.airspaceType !== 'CLASS_D' ? 'TRANS' : 'ARR');
+        add('GEN-D-CIRCUIT-BASE', destLoc.icao, 'ARR');
+        add('GEN-D-VACATE', destLoc.icao, 'ARR');
+      } else if (destLoc.airspaceType === 'NO_CTAF') {
+        add('GEN-NOCTAF-AREA-INB', destLoc.icao, 'ARR');
+      } else {
+        add('GEN-CTAF-INBOUND', destLoc.icao, 'ARR');
+        add('GEN-CTAF-BASE', destLoc.icao, 'ARR');
+        add('GEN-CTAF-VACATE', destLoc.icao, 'ARR');
+      }
+
+      // 4. Close-out SARTIME at destination
+      add('GEN-ENR-SARTIME-CANCEL', destLoc.icao, 'CLOSE');
+      return legs;
+    }
+    function startXcNavExercise(originIcao, destIcao) {
+      const all = getAllAirfields();
+      const orig = all.find(a => a.icao === originIcao) || all[0];
+      const dest = all.find(a => a.icao === destIcao && a.icao !== orig.icao) || all.find(a => a.icao !== orig.icao) || orig;
+      const legObjs = buildXcLegs(orig, dest);
+      const transLabel = orig.airspaceType !== dest.airspaceType
+        ? ` (${orig.airspaceType.replace('_','-')} → ${dest.airspaceType.replace('_','-')})`
+        : '';
+      state.sortie = {
+        key: 'XC-NAV',
+        name: `XC: ${orig.icao} → ${dest.icao}${transLabel}`,
+        legs: legObjs.map(l => l.id),
+        legObjs,
+        idx: 0,
+        scores: {},
+      };
+      state.activeCategory = 'All';
+      jumpSortieLeg(0);
+      showToast(`Started XC exercise: ${orig.name} → ${dest.name}`);
+    }
     function startSortie(key) {
       const def = FLIGHT_CHAINS[key];
       if (!def) return;
       const loc = getBestLocationForCategory(def.targetType === 'NO_CTAF' ? 'No-CTAF' : def.targetType === 'CLASS_D' ? 'Class D' : def.targetType === 'CLASS_C' ? 'Class C' : 'CTAF');
-      state.activeLocationIcao = loc.icao;
-      state.sortie = { key, name: `${def.name} @ ${loc.icao}`, legs: def.legs, idx: 0, scores: {} };
-      state.activeScenarioId = def.legs[0];
+      state.sortie = {
+        key,
+        name: `${def.name} @ ${loc.icao}`,
+        legs: def.legs,
+        legObjs: def.legs.map(id => ({ id, locIcao: loc.icao, tag: '' })),
+        idx: 0,
+        scores: {},
+      };
       state.activeCategory = 'All';
-      document.getElementById('scoreCard')?.classList.add('hidden');
-      renderActiveLocationBar();
-      renderScenarioList();
-      renderActiveScenario();
-      showToast(`Started sortie: ${state.sortie.name}`);
+      jumpSortieLeg(0);
+      showToast(`Started exercise: ${state.sortie.name}`);
     }
     function jumpSortieLeg(idx) {
       if (!state.sortie) return;
       const bounded = Math.max(0, Math.min(state.sortie.legs.length - 1, idx));
       state.sortie.idx = bounded;
-      state.activeScenarioId = state.sortie.legs[bounded];
+      const legObj = state.sortie.legObjs ? state.sortie.legObjs[bounded] : null;
+      const targetId = legObj ? legObj.id : state.sortie.legs[bounded];
+      if (legObj && legObj.locIcao && legObj.locIcao !== state.activeLocationIcao) {
+        state.activeLocationIcao = legObj.locIcao;
+        try { localStorage.setItem(STORAGE_KEYS.loc, legObj.locIcao); } catch {}
+        randomizeFlightEnv(false);
+        renderActiveLocationBar();
+      }
+      state.activeScenarioId = targetId;
       state.lastResult = null;
       document.getElementById('scoreCard')?.classList.add('hidden');
       renderScenarioList();
@@ -3766,7 +3957,7 @@
       if (!state.sortie) return;
       state.sortie = null;
       renderSortieBanner();
-      showToast('Exited flight chain — back to free practice.');
+      showToast('Exited flight exercise — back to free practice.');
     }
     function renderSortieBanner() {
       const tag = document.getElementById('sortieActiveTag');
@@ -3783,17 +3974,20 @@
       const strip = document.getElementById('sortieLegsStrip');
       if (strip) {
         strip.innerHTML = s.legs.map((legId, i) => {
+          const obj = s.legObjs ? s.legObjs[i] : null;
           const short = legId.replace(/^GEN-[A-Z]+-/, '');
           const sc = s.scores?.[legId];
           const isCur = i === s.idx;
-          return `<button type="button" data-sortie-leg="${i}" class="px-2 py-0.5 rounded border transition-colors ${isCur ? 'bg-sky-500 text-slate-950 border-sky-400 font-bold' : sc !== undefined ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-slate-500'}">${i + 1}. ${escapeHtml(short)}${sc !== undefined ? ` ✓ ${sc}%` : ''}</button>`;
+          const tagTxt = obj && obj.locIcao ? `${obj.locIcao}·` : '';
+          const transBadge = obj && obj.tag === 'TRANS' ? ' ⇄' : '';
+          return `<button type="button" data-sortie-leg="${i}" class="px-2 py-0.5 rounded border transition-colors ${isCur ? 'bg-sky-500 text-slate-950 border-sky-400 font-bold' : sc !== undefined ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-slate-500'}">${i + 1}. ${escapeHtml(tagTxt + short)}${transBadge}${sc !== undefined ? ` ✓ ${sc}%` : ''}</button>`;
         }).join('');
         strip.querySelectorAll('[data-sortie-leg]').forEach(btn => btn.addEventListener('click', () => jumpSortieLeg(Number(btn.dataset.sortieLeg))));
       }
       const prevBtn = document.getElementById('sortiePrevBtn');
       const nextBtn = document.getElementById('sortieNextBtn');
       if (prevBtn) prevBtn.disabled = s.idx <= 0;
-      if (nextBtn) nextBtn.textContent = s.idx >= s.legs.length - 1 ? 'Finish Sortie' : 'Next Leg →';
+      if (nextBtn) nextBtn.textContent = s.idx >= s.legs.length - 1 ? 'Finish Exercise' : 'Next Leg →';
     }
 
     // ---- Customise Scenario & Required Calls Modal ----
@@ -3851,6 +4045,8 @@
       setVal('locFreq', loc.freq);
       setVal('locRunway', (loc.runways && loc.runways.length) ? loc.runways.join(', ') : loc.runway);
       setVal('locCircuit', loc.circuit || 'LH');
+      const rhList = loc.circuitByRwy ? Object.entries(loc.circuitByRwy).filter(([,d]) => d === 'RH').map(([r]) => r).join(', ') : (loc.circuit === 'RH' ? getRunwayOptionsForLocation(loc).join(', ') : '');
+      setVal('locRhRunways', rhList);
       setVal('locElev', loc.elev || 100);
       setVal('locAwis', loc.atisFreq || '');
       setVal('locAirspaceType', loc.airspaceType || 'CTAF');
@@ -4044,11 +4240,28 @@
         if (state.sortie.idx >= state.sortie.legs.length - 1) {
           const vals = Object.values(state.sortie.scores || {});
           const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
-          showToast(vals.length ? `Sortie complete! Avg score: ${avg}%` : 'Sortie finished.');
+          showToast(vals.length ? `Exercise complete! Avg score: ${avg}%` : 'Exercise finished.');
           exitSortie();
         } else jumpSortieLeg(state.sortie.idx + 1);
       });
       document.getElementById('sortieExitBtn')?.addEventListener('click', exitSortie);
+      document.getElementById('startXcNavBtn')?.addEventListener('click', () => {
+        const o = document.getElementById('xcOriginSelect')?.value || state.activeLocationIcao;
+        const d = document.getElementById('xcDestSelect')?.value || 'YKSC';
+        startXcNavExercise(o, d);
+      });
+      document.getElementById('xcRandRouteBtn')?.addEventListener('click', () => {
+        const all = getAllAirfields();
+        if (all.length < 2) return;
+        const o = all[Math.floor(Math.random() * all.length)];
+        const rest = all.filter(a => a.icao !== o.icao);
+        const d = rest[Math.floor(Math.random() * rest.length)];
+        const xcO = document.getElementById('xcOriginSelect');
+        const xcD = document.getElementById('xcDestSelect');
+        if (xcO) xcO.value = o.icao;
+        if (xcD) xcD.value = d.icao;
+        startXcNavExercise(o.icao, d.icao);
+      });
       document.getElementById('activeRunwaySelect')?.addEventListener('change', (e) => {
         state.env.activeRwy = e.target.value;
         renderScenarioList();
@@ -4070,8 +4283,8 @@
       });
       document.getElementById('mhzUpBtn')?.addEventListener('click', () => { state.radio.standbyFreq = Math.min(136.975, +(state.radio.standbyFreq + 1).toFixed(3)); renderRadioStack(); });
       document.getElementById('mhzDownBtn')?.addEventListener('click', () => { state.radio.standbyFreq = Math.max(118, +(state.radio.standbyFreq - 1).toFixed(3)); renderRadioStack(); });
-      document.getElementById('khzUpBtn')?.addEventListener('click', () => { state.radio.standbyFreq = Math.min(136.975, +(state.radio.standbyFreq + 0.05).toFixed(3)); renderRadioStack(); });
-      document.getElementById('khzDownBtn')?.addEventListener('click', () => { state.radio.standbyFreq = Math.max(118, +(state.radio.standbyFreq - 0.05).toFixed(3)); renderRadioStack(); });
+      document.getElementById('khzUpBtn')?.addEventListener('click', () => { state.radio.standbyFreq = Math.min(136.975, +(state.radio.standbyFreq + 0.025).toFixed(3)); renderRadioStack(); renderAtisPanel(); });
+      document.getElementById('khzDownBtn')?.addEventListener('click', () => { state.radio.standbyFreq = Math.max(118, +(state.radio.standbyFreq - 0.025).toFixed(3)); renderRadioStack(); renderAtisPanel(); });
 
       // XPDR keypad
       document.querySelectorAll('[data-xpdr]').forEach(b => b.addEventListener('click', () => {
@@ -4165,6 +4378,12 @@
       document.getElementById('addLocationForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const rwyParsed = parseRunwayPairsInput(document.getElementById('locRunway')?.value, '18');
+        const rhRaw = String(document.getElementById('locRhRunways')?.value || '').toUpperCase().split(/[,;\s]+/).map(s => s.trim()).filter(Boolean);
+        const allRwyOpts = rwyParsed.pairs.flatMap(pr => pr.split('/'));
+        const circuitByRwy = {};
+        if (rhRaw.length) {
+          allRwyOpts.forEach(r => { circuitByRwy[r] = rhRaw.includes(r) ? 'RH' : 'LH'; });
+        }
         const loc = sanitizeLocation({
           icao: document.getElementById('locIcao')?.value,
           name: document.getElementById('locName')?.value,
@@ -4182,15 +4401,17 @@
           customPack.airfieldOverrides = customPack.airfieldOverrides || {};
           customPack.airfieldOverrides[state.editingBuiltinIcao] = {
             name: loc.name, freq: loc.freq, airspaceType: loc.airspaceType,
-            runway: loc.runway, runways: loc.runways, circuit: loc.circuit,
+            runway: loc.runway, runways: loc.runways, circuit: loc.circuit, circuitByRwy: Object.keys(circuitByRwy).length ? circuitByRwy : undefined,
             elev: loc.elev, atisFreq: loc.atisFreq, hasAfru: loc.hasAfru,
             noCtaf: loc.airspaceType === 'NO_CTAF',
           };
           showToast(`Updated built-in aerodrome ${state.editingBuiltinIcao}`);
         } else if (state.editingLocationIdx !== null && customPack.locations[state.editingLocationIdx]) {
+          if (Object.keys(circuitByRwy).length) loc.circuitByRwy = circuitByRwy;
           customPack.locations[state.editingLocationIdx] = loc;
           showToast(`Updated custom airfield ${loc.name} (${loc.icao})`);
         } else {
+          if (Object.keys(circuitByRwy).length) loc.circuitByRwy = circuitByRwy;
           customPack.locations.push(loc);
           showToast(`Added custom airfield ${loc.name} (${loc.icao})`);
         }
@@ -4304,17 +4525,81 @@
         }
       });
 
+      // Standby MHz / kHz mouse-wheel scrolling (±1 MHz / ±0.025 MHz) & direct input
+      const mhzInput = document.getElementById('standbyMhzInput');
+      const khzInput = document.getElementById('standbyKhzInput');
+      const setStandbyClamped = (val) => {
+        const clamped = Math.max(118.0, Math.min(136.975, Math.round(val * 40) / 40));
+        state.radio.standbyFreq = +clamped.toFixed(3);
+        renderRadioStack();
+        renderAtisPanel();
+      };
+      if (mhzInput) {
+        mhzInput.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 1 : -1;
+          setStandbyClamped(state.radio.standbyFreq + delta);
+        }, { passive: false });
+        mhzInput.addEventListener('change', () => {
+          const m = Math.max(118, Math.min(136, parseInt(mhzInput.value, 10) || 127));
+          const frac = +(state.radio.standbyFreq % 1).toFixed(3);
+          setStandbyClamped(m + frac);
+        });
+      }
+      if (khzInput) {
+        khzInput.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.025 : -0.025;
+          setStandbyClamped(state.radio.standbyFreq + delta);
+        }, { passive: false });
+        khzInput.addEventListener('change', () => {
+          const raw = String(khzInput.value || '0').replace(/[^0-9]/g, '');
+          const frac = raw.length === 3 ? parseInt(raw, 10) / 1000 : (parseInt(raw, 10) || 0) / 100;
+          const whole = Math.floor(state.radio.standbyFreq);
+          setStandbyClamped(whole + Math.min(0.975, frac));
+        });
+      }
+
+      // ATIS loop toggle (manual Stop / Start)
+      document.getElementById('atisLoopBtn')?.addEventListener('click', () => {
+        if (state.atis.autoLoopTimer) {
+          state.atis.manuallyStopped = true;
+          stopAtisAutoLoop(true);
+          showToast('ATIS loop stopped');
+        } else if (state.atis.currentText) {
+          state.atis.manuallyStopped = false;
+          startAtisAutoLoop();
+          showToast('ATIS loop started');
+        } else {
+          showToast('Tune COM 1 to an ATIS/AWIS freq first');
+        }
+      });
+
       // ATIS/AWIS buttons
       document.getElementById('atisPlayBtn')?.addEventListener('click', () => {
-        if (state.atis.currentText) speakText(state.atis.currentText);
-        else showToast('No ATIS/AWIS available for this aerodrome.');
+        if (state.atis.currentText) {
+          speakText(state.atis.currentText);
+          const cb = document.getElementById('atisCopiedBadge');
+          if (cb) { cb.textContent = 'COPIED'; cb.classList.add('text-emerald-300', 'border-emerald-500/40'); }
+        } else {
+          showToast('No ATIS/AWIS available for this aerodrome.');
+        }
       });
       document.getElementById('atisNewBtn')?.addEventListener('click', () => {
         randomizeFlightEnv(true);
         showToast('Generated new ATIS/AWIS broadcast');
       });
       document.getElementById('atisRevealBtn')?.addEventListener('click', () => {
-        document.getElementById('atisTextBox')?.classList.toggle('hidden');
+        const tb = document.getElementById('atisTextBox');
+        if (!tb) return;
+        const willShow = tb.classList.contains('hidden');
+        tb.classList.toggle('hidden');
+        const btn = document.getElementById('atisRevealBtn');
+        if (btn) btn.textContent = willShow ? 'Hide Text' : 'Show Text';
+        if (willShow && state.atis.currentText) {
+          const cb = document.getElementById('atisCopiedBadge');
+          if (cb) { cb.textContent = 'COPIED'; cb.classList.add('text-emerald-300', 'border-emerald-500/40'); }
+        }
       });
       document.getElementById('atisPadToggleBtn')?.addEventListener('click', () => {
         document.getElementById('atisPadBox')?.classList.toggle('hidden');
