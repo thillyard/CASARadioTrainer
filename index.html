@@ -1,9 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+<!--
+  =====================================================================
+  CASA Radio Stack — CPL Radiotelephony Trainer
+  Version : v2.6.0
+  Build   : 2026-12-28
+  Ref     : CASA Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4
+  AIRAC   : ERSA 26 NOV 2026
+  ---------------------------------------------------------------------
+  Changelog:
+    v2.6.0 (2026-12-28) — Added HTML metadata, header/footer version
+                          badge, Settings build line & changelog modal;
+                          fixed voice STT phonetic callsign collapse.
+    v2.5.0 (2026-12-28) — Added 4 CTAF departure scenarios (34 total)
+                          and 6 CTAF/Class G scenarios incl. Gawler
+                          & Whyalla AWIS (133.325).
+    v2.4.0 (2026-12-28) — Fixed Spacebar PTT hold-and-release capture
+                          handling and auto-scoring.
+    v2.3.0 (2026-12-27) — Added ATC / traffic responses for all
+                          scenarios; hardened escaping & localStorage.
+    v2.2.0 (2026-12-27) — Cockpit avionics UI, ATIS/AWIS simulator,
+                          SSR transponder, tactical MFD & Exam Mode.
+  =====================================================================
+-->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CASA CPL Radiotelephony Trainer — Australian Commercial Radio Practice</title>
+  <meta name="app-version" content="v2.6.0" />
+  <meta name="app-build" content="2026-12-28" />
+  <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
+  <meta name="casa-ref" content="AC 91-35 v1.1" />
+  <title>CASA CPL Radiotelephony Trainer (v2.6.0) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -211,7 +238,10 @@
           <i data-lucide="radio" class="w-5 h-5 text-sky-400"></i>
         </div>
         <div class="min-w-0">
-          <div class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.0</button>
+          </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
       </div>
@@ -1016,6 +1046,12 @@
 
   </main>
 
+  <!-- Version & Reference Footer -->
+  <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
+    <div id="footerVersionText">CASA Radio Stack v2.6.0 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
+  </footer>
+
   <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
     <div class="glass-panel w-full max-w-md rounded-2xl border border-slate-700 p-5 space-y-4 shadow-2xl">
@@ -1086,10 +1122,27 @@
           <input id="cfgSfx" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded" />
         </label>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+        <span id="settingsVersionText" class="text-[10px] font-mono text-slate-500">v2.6.0 · Build 2026-12-28</span>
+        <div class="flex gap-2">
         <button id="cancelSettingsBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">Cancel</button>
         <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Save Settings</button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Changelog / Version Modal -->
+  <div id="changelogModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-panel w-full max-w-lg rounded-2xl border border-slate-700 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-amber-300 font-mono">Version &amp; Changelog</h3>
+          <p id="changelogMetaLine" class="text-[11px] font-mono text-slate-400">v2.6.0 · Build 2026-12-28 · ERSA 26 NOV 2026</p>
+        </div>
+        <button id="closeChangelogBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">Close</button>
+      </div>
+      <div id="changelogList" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
     </div>
   </div>
 
@@ -4574,7 +4627,7 @@
         }
         if (isTextInputFocused()) return;
         const practiceVisible = !document.getElementById('view-practice').classList.contains('hidden');
-        const modalOpen = !document.getElementById('settingsModal').classList.contains('hidden') || !document.getElementById('clearHistoryModal').classList.contains('hidden');
+        const modalOpen = !document.getElementById('settingsModal').classList.contains('hidden') || !document.getElementById('clearHistoryModal').classList.contains('hidden') || !document.getElementById('changelogModal').classList.contains('hidden');
         if (practiceVisible && !modalOpen) {
           e.preventDefault();
           spacePttActive = true;
@@ -4886,7 +4939,58 @@
       window.addEventListener('resize', () => { drawIdleMeter(); drawScenarioMfd(getActiveScenario()); });
     }
 
-    window.addEventListener('load', init);
+    // ================= APP VERSION & CHANGELOG =================
+    const APP_VERSION = {
+      version: 'v2.6.0',
+      buildDate: '2026-12-28',
+      ersaRef: 'ERSA 26 NOV 2026',
+      casaRef: 'AC 91-35 v1.1',
+      changelog: [
+        { ver: 'v2.6.0', date: '2026-12-28', notes: 'Added HTML version metadata, header/footer version badge, Settings build readout, and Changelog modal. Fixed voice STT phonetic callsign collapse scoring.' },
+        { ver: 'v2.5.0', date: '2026-12-28', notes: 'Added 4 CTAF departure scenarios (34 total) and 6 CTAF/Class G scenarios including Gawler gliding inbound and Whyalla AWIS (133.325).' },
+        { ver: 'v2.4.0', date: '2026-12-28', notes: 'Fixed Spacebar PTT hold-and-release capture handling, repeat suppression, and auto-scoring on release.' },
+        { ver: 'v2.3.0', date: '2026-12-27', notes: 'Added ATC and other-pilot responses across all scenarios; hardened HTML escaping, input sanitizing, and localStorage validation.' },
+        { ver: 'v2.2.0', date: '2026-12-27', notes: 'Cockpit avionics UI redesign, ATIS/AWIS simulator, SSR transponder, tactical MFD plots, and CPL Exam Mode.' },
+      ],
+    };
+
+    function initVersionUi() {
+      const hBtn = document.getElementById('headerVersionBtn');
+      const fTxt = document.getElementById('footerVersionText');
+      const sTxt = document.getElementById('settingsVersionText');
+      const cMeta = document.getElementById('changelogMetaLine');
+      const cList = document.getElementById('changelogList');
+      const modal = document.getElementById('changelogModal');
+
+      if (hBtn) hBtn.textContent = APP_VERSION.version;
+      if (fTxt) fTxt.textContent = `CASA Radio Stack ${APP_VERSION.version} · Build ${APP_VERSION.buildDate} · ${APP_VERSION.ersaRef} · ${APP_VERSION.casaRef}`;
+      if (sTxt) sTxt.textContent = `${APP_VERSION.version} · Build ${APP_VERSION.buildDate}`;
+      if (cMeta) cMeta.textContent = `${APP_VERSION.version} · Build ${APP_VERSION.buildDate} · ${APP_VERSION.ersaRef} · ${APP_VERSION.casaRef}`;
+      if (cList) {
+        cList.innerHTML = APP_VERSION.changelog.map((item, idx) => `
+          <div class="rounded-xl border ${idx === 0 ? 'border-amber-500/40 bg-amber-500/5' : 'border-slate-800 bg-slate-900/60'} p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2 font-mono text-xs">
+              <span class="font-bold ${idx === 0 ? 'text-amber-300' : 'text-sky-300'}">${escapeHtml(item.ver)}</span>
+              <span class="text-slate-500">${escapeHtml(item.date)}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.notes)}</p>
+          </div>
+        `).join('');
+      }
+
+      const openChangelog = () => modal?.classList.remove('hidden');
+      const closeChangelog = () => modal?.classList.add('hidden');
+      hBtn?.addEventListener('click', openChangelog);
+      document.getElementById('openChangelogBtn')?.addEventListener('click', openChangelog);
+      document.getElementById('closeChangelogBtn')?.addEventListener('click', closeChangelog);
+      modal?.addEventListener('click', (e) => { if (e.target === modal) closeChangelog(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChangelog(); });
+    }
+
+    window.addEventListener('load', () => {
+      init();
+      initVersionUi();
+    });
   </script>
 </body>
 </html>
