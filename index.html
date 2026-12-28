@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.0.4" />
+  <meta name="app-version" content="v3.0.6" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.0.4) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.0.6) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.0.4</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.0.6</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1465,11 +1465,13 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.0.4',
+      version: 'v3.0.6',
       buildDate: '2026-12-28',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.0.6', date: '2026-12-28', notes: 'Restored all TTS playback & control button bindings (Play Model, Play ATC Reply, Incoming ATC, ATIS Play/New/Reveal/Pad, Load Model, Test Voice, Retry/Next/Random scenario, XPDR VFR/IDENT/CLR, Clear History, Export/Reset Pack, Changelog, Cancel Settings) and hardened speechSynthesis.cancel()/resume() timing.' },
+        { ver: 'v3.0.5', date: '2026-12-28', notes: 'Verified & amended call templates against CASA non-controlled radio guidance, Airservices SARTIME/Class D tips & AIP GEN 3.4: SARTIME details two-step initial call, "transmitting blind due to receiver failure", VFR Class C Delivery wording, glider winch caution, holding-point vacate note, Area VHF preference over 126.7, and MAYDAY callsign emphasis.' },
         { ver: 'v3.0.3', date: '2026-12-28', notes: 'Hidden discrete SQK readout unless required by the active VFR airspace/ATC service (Class C, Flight Following, 7600/7700 emergency).' },
         { ver: 'v3.0.2', date: '2026-12-28', notes: 'Hidden ATIS info completely for aerodromes without published ATIS/AWIS; updated wind generator to full 360° (010°–360°) with realistic GA wind speeds and auto best into-wind runway selection.' },
         { ver: 'v3.0.1', date: '2026-12-28', notes: 'Fixed MFD canvas aspect ratio & HiDPI scaling (no stretching), added full per-aerodrome runway selector, restored in-place editing & reset for built-in and custom aerodromes, and upgraded Flight Chains with Prev/Next/Exit controls, clickable leg chips & per-leg score tracking.' },
@@ -2315,7 +2317,7 @@
            ] },
         { id: 'GEN-CTAF-TRAFFIC', category: 'CTAF', freqKey: 'ctaf', station: 'Traffic', mapMode: 'inbound',
            title: `${L} — Inbound (Glider / Special Ops)`,
-           brief: `Active glider winch/tug operations reported at ${L}. Broadcast inbound maintaining extra alertness for gliders.`,
+           brief: `Active glider winch/tug ops at ${L} (cables can exceed 2,000 ft AGL — CASA advises avoiding midfield crosswind joins & overflying). Broadcast inbound.`,
            incoming: `${L} traffic, glider tug launching runway ${R}, cable to two thousand feet.`,
            modelCall: `${L} traffic, ${T} ${CSP}, one zero miles east inbound descending through {ALT}, looking out for glider ops, ${L}.`,
            reply: `Roger ${CS}, tug will be clear to the north side before you arrive.`,
@@ -2357,7 +2359,7 @@
            ] },
         { id: 'GEN-NOCTAF-MULTICOM-DEP', category: 'No-CTAF', freqKey: 'multicom', station: 'MULTICOM', mapMode: 'lineup',
            title: `${L} — Remote Strip Departure (126.7)`,
-           brief: `Local operators use MULTICOM 126.70 at ${L} (no discrete CTAF published). Broadcast rolling departure before switching to Area VHF.`,
+           brief: `No discrete CTAF is published at ${L} (CASA recommends Area VHF so ATC & transiting traffic can hear you; some remote strips use 126.70). Broadcast rolling departure before switching to Area VHF.`,
            incoming: null,
            modelCall: `${L} traffic, ${T} ${CSP}, entering and rolling runway ${RW}, departing ${L} climbing to {ALT}, monitoring Area VHF.`,
            reply: `Copy ${CS}, helicopter inbound five miles east at one thousand feet, will keep clear.`,
@@ -2462,7 +2464,7 @@
            ] },
         { id: 'GEN-D-VACATE', category: 'Class D', freqKey: 'gnd', station: 'Ground', mapMode: 'clear',
            title: `${L} Ground — Runway Vacated & Taxi`,
-           brief: `You landed full stop on Runway ${R} at ${L} and vacated onto the taxiway. Request taxi to the apron on Ground.`,
+           brief: `You landed full stop on Runway ${R} at ${L} and completely crossed the holding point markers. Request taxi to the apron on Ground.`,
            incoming: `${CS}, contact Ground on 119.90.`,
            modelCall: `${L} Ground, ${CSP}, vacated runway ${RW} at Alpha, request taxi to the apron.`,
            reply: `${CS}, taxi to the GA apron via Alpha.`,
@@ -2517,8 +2519,8 @@
            title: `${L} Delivery — Airways Clearance Request`,
            brief: `At ${L} (Class C). With ATIS {ATIS}, request your airways clearance to {LANDMARK} at {ALT} ft.`,
            incoming: null,
-           modelCall: `${L} Delivery, ${T} ${CSP}, at GA apron, information ${A}, request airways clearance to {LANDMARK} at {ALT} feet.`,
-           reply: `${CS}, cleared to {LANDMARK}, maintain {ALT}, squawk {SQUAWK}.`,
+           modelCall: `${L} Delivery, ${T} ${CSP}, VFR, at GA apron, information ${A}, request airways clearance to {LANDMARK} at {ALT} feet.`,
+           reply: `${CS}, cleared VFR to {LANDMARK}, maintain {ALT}, squawk {SQUAWK}.`,
            rules: [
              mkRule('addr', 'Delivery address', 15, ['delivery', '{LOC}'], 'Address Clearance Delivery.'),
              mkRule('cs', 'Callsign', 20, ['callsign'], 'State callsign.'),
@@ -2667,16 +2669,15 @@
              mkRule('eta', 'Revised ETA', 30, ['revised', 'estimate', 'eta'], 'Provide revised estimate.'),
            ] },
         { id: 'GEN-ENR-SARTIME-AMEND', category: 'En Route', freqKey: 'fia', station: '{FIA}', mapMode: 'enroute',
-           title: `{FIA} — Amend SARTIME Airborne`,
-           brief: `Strong headwinds delay your arrival at ${L}. Request amending your SARTIME to 0830 UTC.`,
+           title: `{FIA} — Amend SARTIME (Initial Call)`,
+           brief: `Per Airservices SARTIME radio procedure, include "SARTIME details" in your initial call and wait for the operator to respond before passing the new time.`,
            incoming: null,
-           modelCall: `{FIA}, ${CSP}, request amend SARTIME for ${L} to zero eight three zero.`,
-           reply: `${CS}, SARTIME for ${L} amended to zero eight three zero UTC.`,
+           modelCall: `{FIA}, ${CSP}, SARTIME details.`,
+           reply: `${CS}, go ahead with SARTIME details.`,
            rules: [
-             mkRule('addr', 'Centre address', 15, ['{FIA}', 'centre'], 'Call Centre.'),
-             mkRule('cs', 'Callsign', 20, ['callsign'], 'State callsign.'),
-             mkRule('sartime', 'Amend SARTIME', 40, ['amend sartime', 'sartime'], 'Explicitly state amend SARTIME.'),
-             mkRule('time', 'New time', 25, ['zero eight three zero', '0830', 'eight three zero'], 'State new SARTIME.'),
+             mkRule('addr', 'Centre address', 20, ['{FIA}', 'centre'], 'Call Centre.'),
+             mkRule('cs', 'Callsign', 25, ['callsign'], 'State callsign.'),
+             mkRule('sartime', '"SARTIME details" phrase', 55, ['sartime details', 'sartime'], 'Use exact phrase "SARTIME details" before giving the amended time.'),
            ] },
         { id: 'GEN-ENR-SARTIME-CANCEL', category: 'En Route', freqKey: 'fia', station: '{FIA}', mapMode: 'clear',
            title: `{FIA} — Cancel SARTIME by Radio`,
@@ -2696,7 +2697,7 @@
            title: `MAYDAY — Engine Failure Forced Landing`,
            brief: `Total engine failure at {ALT} ft near {LANDMARK} ({L}). Transmit the full distress call on {FIA_FREQ} / 121.5.`,
            incoming: null,
-           modelCall: `MAYDAY MAYDAY MAYDAY, {FIA}, ${CSP}, ${T}, engine failure, conducting forced landing near {LANDMARK}, passing {ALT} feet, POB {POB}.`,
+           modelCall: `MAYDAY MAYDAY MAYDAY, {FIA}, ${CSP}, ${CSP}, ${T}, engine failure, conducting forced landing near {LANDMARK}, passing {ALT} feet, POB {POB}.`,
            reply: `${CS}, {FIA}, MAYDAY acknowledged, QNH {QNH}, SAR alerted.`,
            rules: [
              mkRule('mayday', 'MAYDAY x3', 25, ['mayday mayday mayday'], 'Repeat MAYDAY three times.'),
@@ -2724,10 +2725,10 @@
            title: `Radio Failure — Squawk 7600 Blind Call`,
            brief: `Suspected receiver failure approaching ${L}. Set transponder to 7600 and transmit blind.`,
            incoming: null,
-           modelCall: `${L} traffic, transmitting blind, ${T} ${CSP}, receiver failure, one zero miles south descending through {ALT}, inbound runway ${RW}, ${L}.`,
+           modelCall: `${L} traffic, transmitting blind due to receiver failure, ${T} ${CSP}, one zero miles south descending through {ALT}, inbound runway ${RW}, ${L}.`,
            reply: `No response heard — verify squawk 7600 is set on your transponder.`,
            rules: [
-             mkRule('blind', 'Transmitting blind', 30, ['transmitting blind', 'blind'], 'Declare transmitting blind.'),
+             mkRule('blind', 'Transmitting blind due to receiver failure', 30, ['transmitting blind', 'blind'], 'Use "transmitting blind due to receiver failure".'),
              mkRule('cs', 'Callsign', 20, ['callsign'], 'State callsign.'),
              mkRule('fail', 'Radio / receiver failure', 20, ['receiver', 'radio failure', 'comms', '7600'], 'State comms failure.'),
              mkRule('pos', 'Position / inbound', 20, ['miles', 'inbound', '{LOC}', '{RWY}'], 'Give position and runway.'),
@@ -3161,8 +3162,12 @@
         return;
       }
       try {
+        if (!text || !String(text).trim()) return;
+        const ctx = ensureAudioCtx();
+        if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch {} }
         window.speechSynthesis.cancel();
-        const formatted = preprocessAviationSpeech(text);
+        if (window.speechSynthesis.paused) { try { window.speechSynthesis.resume(); } catch {} }
+        const formatted = preprocessAviationSpeech(String(text));
         const utter = new SpeechSynthesisUtterance(formatted);
         const bestVoices = getBestVoices();
         const chosen = (cfg.voiceName && bestVoices.find(v => v.name === cfg.voiceName)) || bestVoices[0] || null;
@@ -3175,11 +3180,19 @@
         const baseRate = parseFloat(cfg.voiceRate) || 1.0;
         utter.rate = Math.max(0.75, Math.min(1.4, (rate !== null ? rate : baseRate)));
         utter.pitch = pitch;
-
-        utter.onstart = () => playSquelchBurst(0.11, 0.14);
-        utter.onend = () => playSquelchBurst(0.16, 0.18);
-
-        window.speechSynthesis.speak(utter);
+        utter.onstart = () => { if (cfg.sfx) playSquelchBurst(0.11, 0.14); };
+        utter.onend = () => { if (cfg.sfx) playSquelchBurst(0.16, 0.18); };
+        utter.onerror = (ev) => {
+          if (ev && ev.error && ev.error !== 'interrupted' && ev.error !== 'canceled') {
+            showToast(`TTS error: ${ev.error}`);
+          }
+        };
+        setTimeout(() => {
+          try {
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utter);
+          } catch {}
+        }, 30);
       } catch (e) {
         showToast('Could not play audio.');
       }
@@ -4196,6 +4209,145 @@
       document.getElementById('headerVersionBtn')?.addEventListener('click', () => document.getElementById('changelogModal')?.classList.remove('hidden'));
       document.getElementById('closeChangelogBtn')?.addEventListener('click', () => document.getElementById('changelogModal')?.classList.add('hidden'));
       document.getElementById('cancelClearBtn')?.addEventListener('click', () => document.getElementById('clearHistoryModal')?.classList.add('hidden'));
+
+      // ---- Restored TTS / Model / ATC / ATIS / Scenario / XPDR / Utility Bindings ----
+      const playModelCall = () => {
+        const sc = getActiveScenario();
+        if (sc && sc.modelCall) speakText(sc.modelCall);
+      };
+      document.getElementById('playModelBtn')?.addEventListener('click', playModelCall);
+      document.getElementById('playModelBtnCard')?.addEventListener('click', playModelCall);
+      document.getElementById('playAtcReplyBtn')?.addEventListener('click', () => {
+        const reply = (state.lastResult && state.lastResult.reply) || getActiveScenario()?.replyText;
+        if (reply) speakText(reply);
+      });
+      document.getElementById('playIncomingAtcBtn')?.addEventListener('click', () => {
+        const sc = getActiveScenario();
+        if (sc && sc.incoming) speakText(sc.incoming);
+      });
+      document.getElementById('sampleCallBtn')?.addEventListener('click', () => {
+        const sc = getActiveScenario();
+        const inp = document.getElementById('transcriptInput');
+        if (sc && inp) {
+          inp.value = sc.modelCall;
+          state.lastTranscript = sc.modelCall;
+          state.lastTxFromVoice = false;
+          showToast('Loaded model call into transcript box');
+        }
+      });
+      document.getElementById('testVoiceBtn')?.addEventListener('click', () => {
+        const prevVoice = cfg.voiceName;
+        const prevRate = cfg.voiceRate;
+        const vSel = document.getElementById('cfgVoice');
+        const rEl = document.getElementById('cfgRate');
+        if (vSel) cfg.voiceName = vSel.value;
+        if (rEl) cfg.voiceRate = parseFloat(rEl.value) || 1.0;
+        speakText(`${getActiveLocation().name} Tower, ${callsignToPhonetic(cfg.callsign)}, radio check, readability five.`);
+        cfg.voiceName = prevVoice;
+        cfg.voiceRate = prevRate;
+      });
+      document.getElementById('cancelSettingsBtn')?.addEventListener('click', () => document.getElementById('settingsModal')?.classList.add('hidden'));
+      document.getElementById('openChangelogBtn')?.addEventListener('click', () => document.getElementById('changelogModal')?.classList.remove('hidden'));
+
+      // Scenario menu & flow controls
+      document.getElementById('toggleScenarioMenuBtn')?.addEventListener('click', () => {
+        const body = document.getElementById('scenarioMenuBody');
+        const chev = document.getElementById('scenarioMenuChevron');
+        if (body) body.classList.toggle('hidden');
+        if (chev) chev.classList.toggle('rotate-180');
+      });
+      document.getElementById('randomScenarioBtn')?.addEventListener('click', () => {
+        const all = getAllScenarios();
+        const pick = all[Math.floor(Math.random() * all.length)];
+        if (pick) {
+          state.activeScenarioId = pick.id;
+          state.lastResult = null;
+          document.getElementById('scoreCard')?.classList.add('hidden');
+          renderScenarioList();
+          renderActiveScenario();
+          showToast(`Random scenario: ${pick.title}`);
+        }
+      });
+      document.getElementById('retryScenarioBtn')?.addEventListener('click', () => {
+        state.lastResult = null;
+        document.getElementById('scoreCard')?.classList.add('hidden');
+        const inp = document.getElementById('transcriptInput');
+        if (inp) inp.value = '';
+        showToast('Ready to retry call');
+      });
+      document.getElementById('nextScenarioBtn')?.addEventListener('click', () => {
+        if (state.sortie) {
+          document.getElementById('sortieNextBtn')?.click();
+          return;
+        }
+        const pool = state.activeCategory === 'All' ? getAllScenarios() : getAllScenarios().filter(s => s.category === state.activeCategory);
+        const idx = pool.findIndex(s => s.id === state.activeScenarioId);
+        const next = pool[(idx + 1) % pool.length];
+        if (next) {
+          state.activeScenarioId = next.id;
+          state.lastResult = null;
+          document.getElementById('scoreCard')?.classList.add('hidden');
+          renderScenarioList();
+          renderActiveScenario();
+        }
+      });
+
+      // ATIS/AWIS buttons
+      document.getElementById('atisPlayBtn')?.addEventListener('click', () => {
+        if (state.atis.currentText) speakText(state.atis.currentText);
+        else showToast('No ATIS/AWIS available for this aerodrome.');
+      });
+      document.getElementById('atisNewBtn')?.addEventListener('click', () => {
+        randomizeFlightEnv(true);
+        showToast('Generated new ATIS/AWIS broadcast');
+      });
+      document.getElementById('atisRevealBtn')?.addEventListener('click', () => {
+        document.getElementById('atisTextBox')?.classList.toggle('hidden');
+      });
+      document.getElementById('atisPadToggleBtn')?.addEventListener('click', () => {
+        document.getElementById('atisPadBox')?.classList.toggle('hidden');
+      });
+
+      // XPDR shortcut buttons
+      document.getElementById('xpdrVfrBtn')?.addEventListener('click', () => { state.xpdr.code = '1200'; state.xpdr.entryBuffer = ''; renderXpdr(); showToast('XPDR set to 1200 (VFR)'); });
+      document.getElementById('xpdrClrBtn')?.addEventListener('click', () => { state.xpdr.entryBuffer = ''; renderXpdr(); });
+      document.getElementById('xpdrIdentBtn')?.addEventListener('click', () => {
+        state.xpdr.identActive = true;
+        const led = document.getElementById('xpdrIdentLed');
+        if (led) led.classList.add('bg-amber-400');
+        showToast('XPDR IDENT active');
+        setTimeout(() => { state.xpdr.identActive = false; if (led) led.classList.remove('bg-amber-400'); }, 3500);
+      });
+
+      // History clear modal
+      document.getElementById('openClearHistoryBtn')?.addEventListener('click', () => document.getElementById('clearHistoryModal')?.classList.remove('hidden'));
+      document.getElementById('confirmClearBtn')?.addEventListener('click', () => {
+        historyLog = [];
+        saveStorage();
+        renderHistoryView();
+        document.getElementById('clearHistoryModal')?.classList.add('hidden');
+        showToast('Practice history cleared');
+      });
+
+      // Setup pack Export & Reset
+      document.getElementById('exportPackBtn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(customPack, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'casa-radio-custom-pack.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Exported custom pack JSON');
+      });
+      document.getElementById('resetCustomPackBtn')?.addEventListener('click', () => {
+        customPack = { homeIcao: 'YADG', defaultAlt: 3500, locations: [], scenarios: [], scenarioOverrides: {}, airfieldOverrides: {} };
+        saveCustomPack();
+        renderSetupModule();
+        renderActiveLocationBar();
+        renderScenarioList();
+        renderActiveScenario();
+        showToast('Reset all custom airfields & overrides');
+      });
     }
 
     window.addEventListener('DOMContentLoaded', init);
