@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.1.9" />
+  <meta name="app-version" content="v3.2.1" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.1.9) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.2.1) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.1.9</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.2.1</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -297,6 +297,74 @@
 
         <!-- Left Column: Scenario Library -->
         <aside class="lg:col-span-3 space-y-3">
+          <!-- Panel 1: Aircraft Configuration -->
+          <div class="glass-panel p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="toggleAcPanelBtn" class="flex-1 flex items-center justify-between text-left group">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-200 group-hover:text-white flex items-center gap-1.5">
+                  <i data-lucide="plane" class="w-3.5 h-3.5 text-sky-400"></i>
+                  Aircraft Configuration
+                </span>
+                <i id="acPanelChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+              </button>
+              <button type="button" id="acApplyBtn" class="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-[10px] font-mono text-sky-200 transition-colors">Apply</button>
+            </div>
+            <div id="acPanelBody" class="grid grid-cols-3 gap-1.5">
+              <div>
+                <label for="panelCallsign" class="block text-[9px] font-mono uppercase text-slate-400 mb-0.5">Callsign</label>
+                <input id="panelCallsign" type="text" maxlength="10" class="w-full rounded bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-2 py-1 text-xs font-mono text-amber-300 uppercase" />
+              </div>
+              <div>
+                <label for="panelType" class="block text-[9px] font-mono uppercase text-slate-400 mb-0.5">Type</label>
+                <input id="panelType" type="text" maxlength="24" class="w-full rounded bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-2 py-1 text-xs font-mono text-slate-100" />
+              </div>
+              <div>
+                <label for="panelPob" class="block text-[9px] font-mono uppercase text-slate-400 mb-0.5">POB</label>
+                <input id="panelPob" type="number" min="1" max="20" class="w-full rounded bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-2 py-1 text-xs font-mono text-slate-100" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Airfield, Runway & Weather -->
+          <div class="glass-panel p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="toggleAwPanelBtn" class="flex-1 flex items-center justify-between text-left group">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-200 group-hover:text-white flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  Airfield &amp; Weather
+                </span>
+                <i id="awPanelChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" id="randomizeLocationBtn" title="Pick a random compatible airfield" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[10px] font-mono text-sky-200 transition-colors">↻ Field</button>
+                <button type="button" id="randomizeEnvBtn" title="Generate new random wind, QNH & assigned squawk" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono text-emerald-200 transition-colors">↻ WX</button>
+              </div>
+            </div>
+            <div id="awPanelBody" class="space-y-2.5">
+            <select id="activeLocationSelect" class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-500 outline-none px-2.5 py-1.5 text-xs font-mono text-slate-100"></select>
+            <div id="activeLocationMeta" class="flex flex-wrap gap-1 text-[10px] font-mono text-slate-400"></div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-slate-800/80 text-[10px] font-mono">
+              <div class="rounded bg-slate-950/80 border border-slate-800 px-2 py-1">
+                <div class="text-[8px] uppercase text-slate-500">Runway</div>
+                <select id="activeRunwaySelect" class="w-full bg-transparent text-[11px] font-mono font-bold text-amber-300 outline-none"></select>
+              </div>
+              <div class="rounded bg-slate-950/80 border border-slate-800 px-2 py-1">
+                <div class="text-[8px] uppercase text-slate-500">Wind</div>
+                <div id="envWindText" class="text-[11px] font-bold text-emerald-300 truncate">210°/10 kt</div>
+              </div>
+              <div class="rounded bg-slate-950/80 border border-slate-800 px-2 py-1">
+                <div class="text-[8px] uppercase text-slate-500">QNH</div>
+                <div id="envQnhText" class="text-[11px] font-bold text-amber-300 truncate">1018 hPa</div>
+              </div>
+            </div>
+            <div id="envSqkWrap" class="hidden rounded bg-sky-500/10 border border-sky-500/30 px-2.5 py-1 text-[10px] font-mono flex items-center justify-between">
+              <span class="text-sky-300 uppercase">Assigned SQK</span>
+              <strong id="envSqkText" class="text-sky-200 tracking-widest">1200</strong>
+            </div>
+            <span id="envLockHint" class="hidden text-[10px] font-mono text-sky-400">LOCKED FOR EXERCISE</span>
+            </div>
+          </div>
+
           <div class="glass-panel rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <button id="toggleScenarioMenuBtn" type="button" class="flex-1 flex items-center justify-between gap-2 text-left group" aria-expanded="true" aria-controls="scenarioMenuBody">
@@ -315,19 +383,6 @@
 
             <!-- Collapsible Scenario Body -->
             <div id="scenarioMenuBody" class="space-y-3">
-            <!-- Active Airfield / Location Selector -->
-            <div class="rounded-xl bg-slate-950/75 border border-sky-500/25 p-2.5 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-mono uppercase tracking-wider text-sky-300 font-semibold flex items-center gap-1">
-                  <i data-lucide="map-pin" class="w-3 h-3"></i>
-                  Active Airfield / Location
-                </span>
-                <button type="button" id="randomizeLocationBtn" title="Pick a random compatible airfield" class="px-2 py-0.5 rounded bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[10px] font-mono text-sky-200 transition-colors">↻ Random</button>
-              </div>
-              <select id="activeLocationSelect" class="w-full rounded-lg bg-slate-900 border border-slate-700 focus:border-sky-500 outline-none px-2.5 py-1.5 text-xs font-mono text-slate-100"></select>
-              <div id="activeLocationMeta" class="flex flex-wrap gap-1 text-[10px] font-mono text-slate-400"></div>
-            </div>
-
             <!-- Category Filters -->
             <div id="categoryFilters" class="flex flex-wrap gap-1.5">
               <button data-cat="All" class="cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 transition-colors">All</button>
@@ -412,18 +467,6 @@
                   </div>
                 </div>
                 <div id="sortieLegsStrip" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
-              </div>
-
-              <!-- Dynamic Wind, Runway & QNH Bar -->
-              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-950/80 border border-slate-800/90 px-3 py-1.5 text-[11px] font-mono">
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
-                  <span>WIND <strong id="envWindText" class="text-emerald-300">210/10 kt</strong></span>
-                  <label class="inline-flex items-center gap-1">RWY <select id="activeRunwaySelect" class="rounded bg-slate-900 border border-slate-700 px-1.5 py-0.5 text-[11px] font-mono text-amber-300 outline-none focus:border-sky-500"></select></label>
-                  <span>QNH <strong id="envQnhText" class="text-amber-300">1018 hPa</strong></span>
-                  <span id="envSqkWrap" class="hidden">SQK <strong id="envSqkText" class="text-sky-300">1200</strong></span>
-                  <span id="envLockHint" class="hidden text-[10px] text-sky-400">LOCKED FOR SORTIE</span>
-                </div>
-                <button id="randomizeEnvBtn" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-200 transition-colors" title="Generate new random wind, QNH & assigned squawk">↻ New WX</button>
               </div>
 
               <div>
@@ -1470,11 +1513,12 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.1.9',
+      version: 'v3.2.1',
       buildDate: '2026-12-28',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.2.0', date: '2026-12-29', notes: 'Chained ATIS/AWIS loop via speech onend (never cuts off mid-broadcast; lights COPIED green on completion). Restored live MOD audio level meter. Added dedicated Aircraft Configuration and Airfield & Weather panels above Scenarios. Fixed all SSR transponder keypad/mode buttons (0–7, STBY/ON/ALT, VFR, IDENT, CLR) and added ATC incorrect-squawk detection.' },
         { ver: 'v3.1.9', date: '2026-12-28', notes: 'Upgraded ATIS/AWIS broadcasts with realistic Australian operational info: UTC time, visibility, cloud, temp/dewpoint, gusts, computed crosswind, RH circuit notice, and random aerodrome notices (birds, works, taxiway closure, wet runway), plus distinct AWIS wording without info letter.' },
         { ver: 'v3.1.6', date: '2026-12-28', notes: 'Added per-runway circuit directions (circuitByRwy, e.g. YADG 21 RH / 03 LH, YGWA 01/09/34 RH, YPPF 21R/03R RH) editable in Setup via RH Runways, and updated MFD diagram to draw all published runways with parallel-runway separation and active runway highlighting.' },
         { ver: 'v3.1.1', date: '2026-12-28', notes: 'Restored mouse-wheel scrolling and direct typing on Standby MHz (±1) & kHz (±0.025) inputs, restored ATIS/AWIS quick-tune station buttons (YPPF, YPAD, YKSC, YWHA), live TUNED badge, and Loop playback.' },
@@ -2863,10 +2907,19 @@
       if (!onFreq) { techScore -= 15; techChecks.push({ ok: false, text: `COM 1 on ${formatFreq(state.radio.activeFreq)} (expected ${scenario.freq})` }); }
       else techChecks.push({ ok: true, text: `COM 1 tuned to ${scenario.freq}` });
 
-      if (scenario.id === 'GEN-EMG-7600') {
-        const sqOk = state.xpdr.code === '7600';
-        if (!sqOk) { techScore -= 15; techChecks.push({ ok: false, text: `XPDR set to ${state.xpdr.code} (set 7600 for radio failure)` }); }
-        else techChecks.push({ ok: true, text: 'XPDR squawking 7600' });
+      let replyTextOut = scenario.replyText || 'Transmission copied.';
+      const reqSqk = getRequiredSquawkForScenario(scenario);
+      if (reqSqk) {
+        const sqOk = state.xpdr.code === reqSqk;
+        if (!sqOk) {
+          techScore -= 15;
+          techChecks.push({ ok: false, text: `XPDR set to ${state.xpdr.code} (expected ${reqSqk})` });
+          if (scenario.id !== 'GEN-EMG-7600') {
+            replyTextOut = `${replyTextOut} Check transponder, showing squawk ${state.xpdr.code} — squawk ${reqSqk}.`;
+          }
+        } else {
+          techChecks.push({ ok: true, text: `XPDR squawking ${reqSqk}` });
+        }
       }
 
       // Skip phonetic collapse deduction when browser STT auto-collapsed spoken phonetics
@@ -2893,7 +2946,7 @@
         items,
         techChecks,
         transcript: cleanRaw || rawText,
-        reply: scenario.replyText || 'Transmission copied.',
+        reply: replyTextOut,
         onFreq,
       };
     }
@@ -2945,9 +2998,21 @@
       if (mhzEl) mhzEl.value = parts.mhz;
       if (khzEl) khzEl.value = parts.khz;
     }
+    function markAtisCopied(copied) {
+      const cb = document.getElementById('atisCopiedBadge');
+      if (!cb) return;
+      cb.textContent = copied ? 'COPIED' : 'NOT COPIED';
+      cb.classList.toggle('bg-emerald-500/20', copied);
+      cb.classList.toggle('text-emerald-300', copied);
+      cb.classList.toggle('border-emerald-500/40', copied);
+      cb.classList.toggle('bg-slate-800', !copied);
+      cb.classList.toggle('text-slate-400', !copied);
+      cb.classList.toggle('border-slate-700', !copied);
+    }
     function stopAtisAutoLoop(cancelSpeech = true) {
-      if (state.atis.autoLoopTimer) {
-        clearInterval(state.atis.autoLoopTimer);
+      state.atis.loopActive = false;
+      if (state.atis.loopActive || state.atis.autoLoopTimer) {
+        clearTimeout(state.atis.autoLoopTimer);
         state.atis.autoLoopTimer = null;
       }
       const lbl = document.getElementById('atisLoopLabel');
@@ -2959,16 +3024,20 @@
     function startAtisAutoLoop() {
       stopAtisAutoLoop(false);
       if (!state.atis.currentText) return;
-      speakText(state.atis.currentText);
+      state.atis.loopActive = true;
       const lbl = document.getElementById('atisLoopLabel');
       if (lbl) lbl.textContent = 'Stop';
-      state.atis.autoLoopTimer = setInterval(() => {
-        if (state.atis.currentText && state.atis.tunedIcao) {
-          speakText(state.atis.currentText);
-        } else {
-          stopAtisAutoLoop(false);
-        }
-      }, 13500);
+      const playCycle = () => {
+        if (!state.atis.loopActive || !state.atis.currentText) return;
+        speakText(state.atis.currentText, null, 1.0, () => {
+          // Full broadcast completed — light COPIED green!
+          markAtisCopied(true);
+          if (state.atis.loopActive && state.atis.tunedIcao) {
+            state.atis.autoLoopTimer = setTimeout(playCycle, 2000);
+          }
+        });
+      };
+      playCycle();
     }
     function renderAtisPanel() {
       const panel = document.getElementById('atisPanelCard');
@@ -3041,6 +3110,7 @@
       if (newTunedIcao && newTunedIcao !== prevTunedIcao) {
         state.atis.tunedIcao = newTunedIcao;
         state.atis.manuallyStopped = false;
+        markAtisCopied(false);
         startAtisAutoLoop();
       } else if (!newTunedIcao && prevTunedIcao) {
         state.atis.tunedIcao = null;
@@ -3050,9 +3120,31 @@
     }
     function renderXpdr() {
       const codeEl = document.getElementById('xpdrCodeDisplay');
-      const modeEl = document.getElementById('xpdrMatchBadge');
+      const badgeEl = document.getElementById('xpdrMatchBadge');
       if (codeEl) codeEl.textContent = state.xpdr.entryBuffer ? state.xpdr.entryBuffer.padEnd(4, '-') : state.xpdr.code;
-      if (modeEl) modeEl.textContent = state.xpdr.mode;
+      const reqSqk = getRequiredSquawkForScenario(getActiveScenario());
+      if (badgeEl) {
+        if (reqSqk) {
+          const ok = state.xpdr.code === reqSqk;
+          badgeEl.textContent = ok ? `SQK OK · ${reqSqk}` : `SET ${reqSqk}`;
+          badgeEl.classList.toggle('text-emerald-300', ok);
+          badgeEl.classList.toggle('border-emerald-500/40', ok);
+          badgeEl.classList.toggle('text-amber-300', !ok);
+          badgeEl.classList.toggle('border-amber-500/40', !ok);
+        } else {
+          badgeEl.textContent = state.xpdr.mode;
+          badgeEl.classList.remove('text-emerald-300', 'border-emerald-500/40', 'text-amber-300', 'border-amber-500/40');
+        }
+      }
+      document.querySelectorAll('.xpdr-mode').forEach(btn => {
+        const active = btn.dataset.xpdrMode === state.xpdr.mode;
+        btn.classList.toggle('border-emerald-500/50', active);
+        btn.classList.toggle('bg-emerald-500/20', active);
+        btn.classList.toggle('text-emerald-300', active);
+        btn.classList.toggle('border-slate-700', !active);
+        btn.classList.toggle('bg-slate-800/80', !active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
     }
     function playAfruBeep(onDone = null) {
       if (!cfg.sfx) { if (onDone) onDone(); return; }
@@ -3267,7 +3359,7 @@
       } catch (e) {}
     }
 
-    function speakText(text, rate = null, pitch = 1.0) {
+    function speakText(text, rate = null, pitch = 1.0, onComplete = null) {
       if (!('speechSynthesis' in window)) {
         showToast('Audio playback is not supported in this browser.');
         return;
@@ -3292,7 +3384,7 @@
         utter.rate = Math.max(0.75, Math.min(1.4, (rate !== null ? rate : baseRate)));
         utter.pitch = pitch;
         utter.onstart = () => { if (cfg.sfx) playSquelchBurst(0.11, 0.14); };
-        utter.onend = () => { if (cfg.sfx) playSquelchBurst(0.16, 0.18); };
+        utter.onend = () => { if (cfg.sfx) playSquelchBurst(0.16, 0.18); if (typeof onComplete === 'function') onComplete(); };
         utter.onerror = (ev) => {
           if (ev && ev.error && ev.error !== 'interrupted' && ev.error !== 'canceled') {
             showToast(`TTS error: ${ev.error}`);
@@ -3311,6 +3403,76 @@
 
     // ================= LEVEL METER VISUALIZER =================
 
+    // Live MOD audio level meter (AnalyserNode + smooth TX fallback)
+    let meterRaf = null;
+    let meterStream = null;
+    let meterAnalyser = null;
+    let meterData = null;
+    function drawIdleMeter() {
+      const c = document.getElementById('levelCanvas');
+      if (!c) return;
+      const W = c.width = Math.max(160, c.clientWidth || 220);
+      const H = c.height = Math.max(24, c.clientHeight || 32);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#070B12';
+      ctx.fillRect(0, 0, W, H);
+      const bars = 24;
+      const gap = 3;
+      const bw = Math.max(2, (W - gap * (bars - 1)) / bars);
+      for (let i = 0; i < bars; i++) {
+        ctx.fillStyle = 'rgba(56,189,248,0.16)';
+        ctx.fillRect(i * (bw + gap), H - 5, bw, 3);
+      }
+    }
+    function stopAudioMeter() {
+      if (meterRaf) { cancelAnimationFrame(meterRaf); meterRaf = null; }
+      if (meterStream) { meterStream.getTracks().forEach(t => t.stop()); meterStream = null; }
+      meterAnalyser = null;
+      meterData = null;
+      drawIdleMeter();
+    }
+    function startAudioMeter() {
+      stopAudioMeter();
+      const c = document.getElementById('levelCanvas');
+      if (!c) return;
+      const W = c.width = Math.max(160, c.clientWidth || 220);
+      const H = c.height = Math.max(24, c.clientHeight || 32);
+      const ctx = c.getContext('2d');
+      const renderFrame = (t) => {
+        if (!state.isRecording) return;
+        ctx.fillStyle = '#070B12';
+        ctx.fillRect(0, 0, W, H);
+        const bars = 24;
+        const gap = 3;
+        const bw = Math.max(2, (W - gap * (bars - 1)) / bars);
+        let levels = null;
+        if (meterAnalyser && meterData) {
+          meterAnalyser.getByteFrequencyData(meterData);
+          levels = Array.from({ length: bars }, (_, i) => meterData[Math.floor((i / bars) * (meterData.length * 0.6))] / 255);
+        }
+        for (let i = 0; i < bars; i++) {
+          const lvl = levels ? levels[i] : (0.18 + 0.55 * Math.abs(Math.sin(t / 130 + i * 0.55)) * (0.5 + 0.5 * Math.random()));
+          const bh = Math.max(3, Math.round(lvl * (H - 4)));
+          ctx.fillStyle = lvl > 0.78 ? '#EF4444' : lvl > 0.52 ? '#F59E0B' : '#10B981';
+          ctx.fillRect(i * (bw + gap), H - bh - 2, bw, bh);
+        }
+        meterRaf = requestAnimationFrame(renderFrame);
+      };
+      meterRaf = requestAnimationFrame(renderFrame);
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+          if (!state.isRecording) { stream.getTracks().forEach(t => t.stop()); return; }
+          meterStream = stream;
+          const ac = ensureAudioCtx();
+          if (!ac) return;
+          const src = ac.createMediaStreamSource(stream);
+          meterAnalyser = ac.createAnalyser();
+          meterAnalyser.fftSize = 64;
+          meterData = new Uint8Array(meterAnalyser.frequencyBinCount);
+          src.connect(meterAnalyser);
+        }).catch(() => {});
+      }
+    }
     let recognition = null;
     function getSpeechRecognitionClass() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
     function setMicDiag(text) { const el = document.getElementById('micDiagTag'); if (el) el.textContent = text; }
@@ -3330,6 +3492,7 @@
       if (!SR) { showToast('Voice recognition unavailable in this browser — type your call.'); return; }
       state.isRecording = true;
       state.lastTxFromVoice = true;
+      startAudioMeter();
       playRadioClick(true);
       updatePttUi(true);
       setMicDiag('Listening...');
@@ -3358,6 +3521,7 @@
     function stopRecording(playBeep = true) {
       if (!state.isRecording) return;
       state.isRecording = false;
+      stopAudioMeter();
       updatePttUi(false);
       setMicDiag('Standby');
       if (playBeep) playRadioClick(false);
@@ -3800,6 +3964,14 @@
       });
     }
 
+    function syncAircraftPanel() {
+      const c = document.getElementById('panelCallsign');
+      const t = document.getElementById('panelType');
+      const p = document.getElementById('panelPob');
+      if (c && document.activeElement !== c) c.value = cfg.callsign;
+      if (t && document.activeElement !== t) t.value = cfg.aircraftType;
+      if (p && document.activeElement !== p) p.value = cfg.pob;
+    }
     function renderActiveScenario() {
       const sc = getActiveScenario();
       if (!sc) return;
@@ -3838,6 +4010,8 @@
       if (stHead) stHead.textContent = sc.station;
       const hCs = document.getElementById('headerCallsign');
       if (hCs) hCs.textContent = cfg.callsign;
+      syncAircraftPanel();
+      renderXpdr();
       const metaGrid = document.getElementById('scenarioMetaGrid');
       if (metaGrid) {
         metaGrid.innerHTML = [
@@ -4256,10 +4430,20 @@
       randomizeFlightEnv(false);
       renderRadioStack();
       renderXpdr();
+      drawIdleMeter();
+      syncAircraftPanel();
       renderScenarioList();
       renderActiveScenario();
       if (window.lucide) lucide.createIcons();
 
+      document.getElementById('acApplyBtn')?.addEventListener('click', () => {
+        cfg.callsign = sanitizeCallsign(document.getElementById('panelCallsign')?.value);
+        cfg.aircraftType = sanitizeAircraftType(document.getElementById('panelType')?.value);
+        cfg.pob = Math.max(1, Math.min(20, parseInt(document.getElementById('panelPob')?.value, 10) || 1));
+        saveStorage();
+        renderActiveScenario();
+        showToast(`Aircraft updated: ${cfg.callsign} (${cfg.aircraftType})`);
+      });
       // Nav tabs
       document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
@@ -4340,16 +4524,21 @@
       document.getElementById('khzUpBtn')?.addEventListener('click', () => { state.radio.standbyFreq = Math.min(136.975, +(state.radio.standbyFreq + 0.025).toFixed(3)); renderRadioStack(); renderAtisPanel(); });
       document.getElementById('khzDownBtn')?.addEventListener('click', () => { state.radio.standbyFreq = Math.max(118, +(state.radio.standbyFreq - 0.025).toFixed(3)); renderRadioStack(); renderAtisPanel(); });
 
-      // XPDR keypad
-      document.querySelectorAll('[data-xpdr]').forEach(b => b.addEventListener('click', () => {
-        const d = b.dataset.xpdr;
-        if (d === 'VFR') { state.xpdr.code = '1200'; state.xpdr.entryBuffer = ''; }
-        else if (d === 'CLR') { state.xpdr.entryBuffer = ''; }
-        else {
-          state.xpdr.entryBuffer = (state.xpdr.entryBuffer + d).slice(0, 4);
-          if (state.xpdr.entryBuffer.length === 4) { state.xpdr.code = state.xpdr.entryBuffer; state.xpdr.entryBuffer = ''; }
+      // XPDR octal keypad (0–7) & mode buttons (STBY / ON / ALT)
+      document.querySelectorAll('[data-xpdr-key]').forEach(b => b.addEventListener('click', () => {
+        const d = b.dataset.xpdrKey;
+        state.xpdr.entryBuffer = (state.xpdr.entryBuffer + d).slice(0, 4);
+        if (state.xpdr.entryBuffer.length === 4) {
+          state.xpdr.code = state.xpdr.entryBuffer;
+          state.xpdr.entryBuffer = '';
+          showToast(`XPDR set to ${state.xpdr.code}`);
         }
         renderXpdr();
+      }));
+      document.querySelectorAll('[data-xpdr-mode]').forEach(b => b.addEventListener('click', () => {
+        state.xpdr.mode = b.dataset.xpdrMode;
+        renderXpdr();
+        showToast(`XPDR mode: ${state.xpdr.mode}`);
       }));
 
       // PTT button + Spacebar hold-and-release
@@ -4537,6 +4726,14 @@
       document.getElementById('openChangelogBtn')?.addEventListener('click', () => document.getElementById('changelogModal')?.classList.remove('hidden'));
 
       // Scenario menu & flow controls
+      document.getElementById('toggleAcPanelBtn')?.addEventListener('click', () => {
+        document.getElementById('acPanelBody')?.classList.toggle('hidden');
+        document.getElementById('acPanelChevron')?.classList.toggle('-rotate-90');
+      });
+      document.getElementById('toggleAwPanelBtn')?.addEventListener('click', () => {
+        document.getElementById('awPanelBody')?.classList.toggle('hidden');
+        document.getElementById('awPanelChevron')?.classList.toggle('-rotate-90');
+      });
       document.getElementById('toggleScenarioMenuBtn')?.addEventListener('click', () => {
         const body = document.getElementById('scenarioMenuBody');
         const chev = document.getElementById('scenarioMenuChevron');
@@ -4616,7 +4813,7 @@
 
       // ATIS loop toggle (manual Stop / Start)
       document.getElementById('atisLoopBtn')?.addEventListener('click', () => {
-        if (state.atis.autoLoopTimer) {
+        if (state.atis.loopActive || state.atis.autoLoopTimer) {
           state.atis.manuallyStopped = true;
           stopAtisAutoLoop(true);
           showToast('ATIS loop stopped');
@@ -4632,9 +4829,7 @@
       // ATIS/AWIS buttons
       document.getElementById('atisPlayBtn')?.addEventListener('click', () => {
         if (state.atis.currentText) {
-          speakText(state.atis.currentText);
-          const cb = document.getElementById('atisCopiedBadge');
-          if (cb) { cb.textContent = 'COPIED'; cb.classList.add('text-emerald-300', 'border-emerald-500/40'); }
+          speakText(state.atis.currentText, null, 1.0, () => markAtisCopied(true));
         } else {
           showToast('No ATIS/AWIS available for this aerodrome.');
         }
@@ -4661,7 +4856,7 @@
 
       // XPDR shortcut buttons
       document.getElementById('xpdrVfrBtn')?.addEventListener('click', () => { state.xpdr.code = '1200'; state.xpdr.entryBuffer = ''; renderXpdr(); showToast('XPDR set to 1200 (VFR)'); });
-      document.getElementById('xpdrClrBtn')?.addEventListener('click', () => { state.xpdr.entryBuffer = ''; renderXpdr(); });
+      document.getElementById('xpdrClrBtn')?.addEventListener('click', () => { state.xpdr.entryBuffer = state.xpdr.entryBuffer.slice(0, -1); renderXpdr(); });
       document.getElementById('xpdrIdentBtn')?.addEventListener('click', () => {
         state.xpdr.identActive = true;
         const led = document.getElementById('xpdrIdentLed');
