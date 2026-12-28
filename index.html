@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.2.2" />
+  <meta name="app-version" content="v3.3.0" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.2.2) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.3.0) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.2.2</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.3.0</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1513,11 +1513,12 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.2.2',
+      version: 'v3.3.0',
       buildDate: '2026-12-28',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.3.0', date: '2026-12-29', notes: 'Completely redesigned tactical MFD diagrams: runway-aligned aircraft positions & headings, true LH/RH circuit pattern overlays, apron & amber holding-point markers, backtrack/go-around/final vectors, and dedicated En Route radar (range rings, traffic diamond, weather cell deviation) and Emergency diversion views.' },
         { ver: 'v3.2.2', date: '2026-12-29', notes: 'Fixed repeated Chrome microphone permission prompts on every PTT press by caching the audio meter stream across transmissions and only opening getUserMedia when already permitted (graceful TX meter fallback otherwise).' },
         { ver: 'v3.2.0', date: '2026-12-29', notes: 'Chained ATIS/AWIS loop via speech onend (never cuts off mid-broadcast; lights COPIED green on completion). Restored live MOD audio level meter. Added dedicated Aircraft Configuration and Airfield & Weather panels above Scenarios. Fixed all SSR transponder keypad/mode buttons (0–7, STBY/ON/ALT, VFR, IDENT, CLR) and added ATC incorrect-squawk detection.' },
         { ver: 'v3.1.9', date: '2026-12-28', notes: 'Upgraded ATIS/AWIS broadcasts with realistic Australian operational info: UTC time, visibility, cloud, temp/dewpoint, gusts, computed crosswind, RH circuit notice, and random aerodrome notices (birds, works, taxiway closure, wet runway), plus distinct AWIS wording without info letter.' },
@@ -3736,79 +3737,305 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      ctx.fillStyle = '#090D16';
+      const loc = scenario.loc;
+      const mode = scenario.mapMode || 'inbound';
+      const activeRwy = String(state.env.activeRwy || loc.runway || '21').toUpperCase();
+      const activeHdg = ((parseInt(activeRwy, 10) || 18) * 10) % 360;
+      const activeCct = getCircuitForRunway(loc, activeRwy);
+      const cctSign = activeCct === 'RH' ? 1 : -1; // +1 right of runway heading, -1 left
+
+      // Background & subtle avionics grid
+      ctx.fillStyle = '#070C14';
       ctx.fillRect(0, 0, W, H);
-      // subtle radar grid
-      ctx.strokeStyle = 'rgba(56,189,248,0.08)';
+      ctx.strokeStyle = 'rgba(56,189,248,0.065)';
       ctx.lineWidth = 1;
       for (let x = 28; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
       for (let y = 28; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-      const loc = scenario.loc;
-      const cx = W * 0.52, cy = H * 0.54;
-      const primaryRwyPair = (loc.runways && loc.runways[0]) || '03/21';
-      const [rwyLow, rwyHigh] = primaryRwyPair.split('/');
-      const numLow = parseInt(rwyLow, 10) || 3;
-      const hdgDeg = (numLow * 10);
+      const cx = W * 0.54;
+      const cy = H * 0.54;
 
-      // Draw ALL published runways for this aerodrome with parallel-runway spacing & active highlight
-      const rwyScale = Math.min(W, H) * 0.60;
-      const allPairs = (loc.runways && loc.runways.length) ? loc.runways : [primaryRwyPair];
-      const activeRwy = String(state.env.activeRwy || loc.runway || '').toUpperCase();
-      // Group parallel pairs by integer heading so L/C/R runways never overlap
-      const hdgGroups = {};
-      allPairs.forEach((pair, idx) => {
-        const [b1, b2] = pair.split('/');
-        if (!b1 || !b2) return;
-        const hNum = (parseInt(b1, 10) || 9) % 18;
-        (hdgGroups[hNum] = hdgGroups[hNum] || []).push({ pair, b1, b2, idx });
-      });
-      const drawEntries = [];
-      Object.values(hdgGroups).forEach(group => {
-        group.sort((a, b) => a.b1.localeCompare(b.b1)); // L -> C -> R side-by-side
-        group.forEach((item, gi) => {
-          const offset = (gi - (group.length - 1) / 2) * 28;
-          const isActive = item.b1.toUpperCase() === activeRwy || item.b2.toUpperCase() === activeRwy;
-          drawEntries.push({ ...item, offset, isActive });
+      // Helper: convert runway-local coords (right, forward) -> canvas (x, y)
+      const hRad = (activeHdg * Math.PI) / 180;
+      const fwdX = Math.sin(hRad), fwdY = -Math.cos(hRad);
+      const rgtX = Math.cos(hRad), rgtY = Math.sin(hRad);
+      const toCanvas = (right, fwd) => ({ x: cx + rgtX * right + fwdX * fwd, y: cy + rgtY * right + fwdY * fwd });
+
+      // Helper: dashed vector arrow
+      const drawArrow = (p1, p2, color = '#38BDF8', dashed = true) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        if (dashed) ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(p2.x - 7 * Math.cos(ang - 0.45), p2.y - 7 * Math.sin(ang - 0.45));
+        ctx.lineTo(p2.x - 7 * Math.cos(ang + 0.45), p2.y - 7 * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      let modeLabel = mode.toUpperCase();
+
+      if (mode === 'enroute') {
+        // ---- DEDICATED EN ROUTE / AREA RADAR VIEW ----
+        const rMax = Math.min(W * 0.38, H * 0.40);
+        [0.4, 0.72, 1.0].forEach((frac, i) => {
+          ctx.strokeStyle = i === 2 ? 'rgba(56,189,248,0.22)' : 'rgba(56,189,248,0.12)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, rMax * frac, 0, Math.PI * 2);
+          ctx.stroke();
         });
-      });
-      // Draw inactive runways first, then active runway on top
-      drawEntries.sort((a, b) => Number(a.isActive) - Number(b.isActive)).forEach(item => {
-        const bHdg = (parseInt(item.b1, 10) || 9) * 10;
-        const rad = (bHdg * Math.PI) / 180; // true perpendicular to canvas-rotated runway axis
-        const ox = cx + Math.cos(rad) * item.offset;
-        const oy = cy + Math.sin(rad) * item.offset;
-        const len = Math.round(rwyScale * (item.isActive ? 1.0 : 0.84));
-        const wid = item.isActive ? 15 : 11;
-        drawRunway(ctx, ox, oy, len, wid, bHdg, item.b1, item.b2, item.isActive ? '#475569' : '#1E293B');
-      });
+        ctx.font = '8px JetBrains Mono, monospace';
+        ctx.fillStyle = 'rgba(148,163,184,0.75)';
+        ctx.textAlign = 'left';
+        ctx.fillText('10NM', cx + rMax * 0.4 + 3, cy - 3);
+        ctx.fillText('20NM', cx + rMax * 0.72 + 3, cy - 3);
 
-      // Aircraft position by mapMode
-      const mode = scenario.mapMode || 'inbound';
-      let acX = cx - 95, acY = cy + 28, acHdg = 60;
-      if (mode === 'taxi' || mode === 'holdshort') { acX = cx - 22; acY = cy + 36; acHdg = 90; }
-      else if (mode === 'lineup') { acX = cx; acY = cy + 44; acHdg = hdgDeg; }
-      else if (mode === 'depart') { acX = cx + 48; acY = cy - 42; acHdg = hdgDeg; }
-      else if (mode === 'crosswind') { acX = cx - 44; acY = cy - 22; acHdg = (hdgDeg + 90) % 360; }
-      else if (mode === 'base') { acX = cx + 52; acY = cy + 36; acHdg = (hdgDeg + 270) % 360; }
-      else if (mode === 'final') { acX = cx - 78; acY = cy + 20; acHdg = hdgDeg; }
-      else if (mode === 'goaround') { acX = cx + 10; acY = cy - 24; acHdg = hdgDeg; }
-      else if (mode === 'clear') { acX = cx + 32; acY = cy + 18; acHdg = 90; }
-      else if (mode === 'overfly') { acX = cx - 60; acY = cy - 35; acHdg = 110; }
-      else if (mode === 'enroute' || mode === 'emergency') { acX = cx - 95; acY = cy - 10; acHdg = 85; }
+        // Airfield reference dot
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(cx + 38, cy - 10, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = 'bold 9px JetBrains Mono, monospace';
+        ctx.fillText(loc.icao, cx + 44, cy - 7);
 
-      drawAircraftIcon(ctx, acX, acY, acHdg, mode === 'emergency' ? '#EF4444' : '#FBBF24', 1.0);
+        // Route line
+        const pStart = { x: cx - rMax * 0.85, y: cy + 20 };
+        const pAc = { x: cx - 18, y: cy + 4 };
+        const pEnd = { x: cx + rMax * 0.85, y: cy - 22 };
+        drawArrow(pStart, pEnd, 'rgba(56,189,248,0.55)', true);
+
+        if (scenario.id === 'GEN-ENR-WXDEV') {
+          modeLabel = 'WX DEVIATION';
+          // Storm cell polygon directly ahead of track
+          ctx.save();
+          ctx.fillStyle = 'rgba(239,68,68,0.28)';
+          ctx.strokeStyle = '#EF4444';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(cx + 22, cy - 5, 22, 16, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#FCA5A5';
+          ctx.font = 'bold 8px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('CB / WX', cx + 22, cy - 2);
+          ctx.restore();
+          // Deviation arc around cell
+          drawArrow(pAc, { x: cx + 16, y: cy - 32 }, '#F59E0B', true);
+          drawArrow({ x: cx + 16, y: cy - 32 }, pEnd, '#F59E0B', true);
+        } else if (scenario.id === 'GEN-ENR-TRAFFIC') {
+          modeLabel = 'TRAFFIC ALERT';
+          // Conflicting amber diamond traffic target
+          const tx = cx + 30, ty = cy - 8;
+          ctx.fillStyle = '#F59E0B';
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - 7); ctx.lineTo(tx + 7, ty); ctx.lineTo(tx, ty + 7); ctx.lineTo(tx - 7, ty);
+          ctx.closePath(); ctx.fill();
+          ctx.font = 'bold 8px JetBrains Mono, monospace';
+          ctx.fillStyle = '#FCD34D';
+          ctx.fillText('TFC 4NM', tx - 16, ty - 11);
+        } else {
+          modeLabel = 'AREA RADAR';
+        }
+        drawAircraftIcon(ctx, pAc.x, pAc.y, 74, '#FBBF24', 1.0);
+      } else {
+        // ---- AERODROME / CIRCUIT / APPROACH / EMERGENCY VIEW ----
+        const rwyLen = Math.round(Math.min(W, H) * 0.56);
+        const halfLen = rwyLen / 2;
+
+        // Subtle 10NM ring for inbound / overfly / emergency
+        if (mode === 'inbound' || mode === 'overfly' || mode === 'emergency') {
+          ctx.strokeStyle = mode === 'emergency' ? 'rgba(239,68,68,0.28)' : 'rgba(56,189,248,0.18)';
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.min(W, H) * 0.44, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Draw apron & taxiway stub on the side opposite the circuit (or clean right/left)
+        const twySide = -cctSign;
+        const apPt = toCanvas(twySide * 38, -halfLen * 0.35);
+        const hpPt = toCanvas(twySide * 18, -halfLen + 10);
+        const twyJoin = toCanvas(twySide * 12, -halfLen + 10);
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(apPt.x, apPt.y);
+        ctx.lineTo(toCanvas(twySide * 38, -halfLen + 10).x, toCanvas(twySide * 38, -halfLen + 10).y);
+        ctx.lineTo(twyJoin.x, twyJoin.y);
+        ctx.stroke();
+        ctx.fillStyle = '#1E293B';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1;
+        ctx.fillRect(apPt.x - 10, apPt.y - 7, 20, 14);
+        ctx.strokeRect(apPt.x - 10, apPt.y - 7, 20, 14);
+
+        // Amber holding-point bar
+        const h1 = toCanvas(twySide * 16, -halfLen + 3);
+        const h2 = toCanvas(twySide * 16, -halfLen + 17);
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(h1.x, h1.y); ctx.lineTo(h2.x, h2.y); ctx.stroke();
+
+        // Draw ALL published runways (side-by-side parallel spacing, active on top)
+        const allPairs = (loc.runways && loc.runways.length) ? loc.runways : [`03/21`];
+        const hdgGroups = {};
+        allPairs.forEach((pair, idx) => {
+          const [b1, b2] = pair.split('/');
+          if (!b1 || !b2) return;
+          const hNum = (parseInt(b1, 10) || 9) % 18;
+          (hdgGroups[hNum] = hdgGroups[hNum] || []).push({ pair, b1, b2, idx });
+        });
+        const drawEntries = [];
+        Object.values(hdgGroups).forEach(group => {
+          group.sort((a, b) => a.b1.localeCompare(b.b1));
+          group.forEach((item, gi) => {
+            const offset = (gi - (group.length - 1) / 2) * 28;
+            const isActive = item.b1.toUpperCase() === activeRwy || item.b2.toUpperCase() === activeRwy;
+            drawEntries.push({ ...item, offset, isActive });
+          });
+        });
+        drawEntries.sort((a, b) => Number(a.isActive) - Number(b.isActive)).forEach(item => {
+          const bHdg = (parseInt(item.b1, 10) || 9) * 10;
+          const rad = (bHdg * Math.PI) / 180;
+          const ox = cx + Math.cos(rad) * item.offset;
+          const oy = cy + Math.sin(rad) * item.offset;
+          const len = Math.round(rwyLen * (item.isActive ? 1.0 : 0.84));
+          const wid = item.isActive ? 15 : 11;
+          drawRunway(ctx, ox, oy, len, wid, bHdg, item.b1, item.b2, item.isActive ? '#475569' : '#1E293B');
+        });
+
+        // Draw dashed LH / RH circuit pattern for circuit-relevant modes
+        if (['crosswind', 'base', 'final', 'depart', 'goaround', 'taxi', 'lineup'].includes(mode)) {
+          const dwOff = cctSign * 48;
+          const cUp = toCanvas(0, halfLen + 26);
+          const cCw = toCanvas(dwOff, halfLen + 26);
+          const cDw = toCanvas(dwOff, -halfLen - 26);
+          const cFn = toCanvas(0, -halfLen - 26);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56,189,248,0.32)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(toCanvas(0, halfLen).x, toCanvas(0, halfLen).y);
+          ctx.lineTo(cUp.x, cUp.y);
+          ctx.lineTo(cCw.x, cCw.y);
+          ctx.lineTo(cDw.x, cDw.y);
+          ctx.lineTo(cFn.x, cFn.y);
+          ctx.lineTo(toCanvas(0, -halfLen).x, toCanvas(0, -halfLen).y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Position aircraft icon & flight vector authentically for each scenario mode
+        let acPt = toCanvas(0, -halfLen);
+        let acHdg = activeHdg;
+        let acColor = '#FBBF24';
+
+        if (mode === 'taxi') {
+          modeLabel = 'TAXIING';
+          acPt = toCanvas(twySide * 38, -halfLen * 0.45);
+          acHdg = (activeHdg + 180) % 360;
+          drawArrow(acPt, toCanvas(twySide * 22, -halfLen + 10), '#10B981', true);
+        } else if (mode === 'holdshort') {
+          modeLabel = 'HOLD SHORT';
+          acPt = toCanvas(twySide * 24, -halfLen + 10);
+          acHdg = (activeHdg + (twySide === 1 ? 270 : 90)) % 360;
+          const lbl = toCanvas(twySide * 36, -halfLen + 24);
+          ctx.fillStyle = '#F59E0B';
+          ctx.font = 'bold 8px JetBrains Mono, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('HOLD', lbl.x, lbl.y);
+        } else if (mode === 'backtrack') {
+          modeLabel = 'BACKTRACK';
+          acPt = toCanvas(0, 6);
+          acHdg = (activeHdg + 180) % 360;
+          drawArrow(acPt, toCanvas(0, -halfLen + 12), '#F59E0B', true);
+        } else if (mode === 'lineup') {
+          modeLabel = 'LINING UP / READY';
+          acPt = toCanvas(0, -halfLen + 14);
+          acHdg = activeHdg;
+          drawArrow(toCanvas(0, -halfLen + 22), toCanvas(0, halfLen + 20), '#10B981', true);
+        } else if (mode === 'depart') {
+          modeLabel = 'DEPARTING';
+          acPt = toCanvas(0, halfLen + 16);
+          acHdg = activeHdg;
+          drawArrow(acPt, toCanvas(cctSign * 22, halfLen + 46), '#10B981', true);
+        } else if (mode === 'crosswind') {
+          modeLabel = `JOINING ${activeCct} CCT`;
+          acPt = toCanvas(cctSign * 64, 0);
+          acHdg = (activeHdg + (cctSign === 1 ? 270 : 90)) % 360;
+          drawArrow(acPt, toCanvas(cctSign * 30, 0), '#38BDF8', true);
+        } else if (mode === 'base') {
+          modeLabel = `BASE · ${activeCct} CCT`;
+          acPt = toCanvas(cctSign * 38, -halfLen - 24);
+          acHdg = (activeHdg + (cctSign === 1 ? 270 : 90)) % 360;
+          drawArrow(acPt, toCanvas(0, -halfLen - 24), '#38BDF8', true);
+        } else if (mode === 'final') {
+          modeLabel = '3 NM FINAL';
+          acPt = toCanvas(0, -halfLen - 34);
+          acHdg = activeHdg;
+          drawArrow(acPt, toCanvas(0, -halfLen + 6), '#10B981', true);
+        } else if (mode === 'goaround') {
+          modeLabel = 'GO-AROUND';
+          acPt = toCanvas(0, -6);
+          acHdg = activeHdg;
+          drawArrow(acPt, toCanvas(cctSign * 14, halfLen + 36), '#F59E0B', true);
+        } else if (mode === 'clear') {
+          modeLabel = 'RWY VACATED';
+          acPt = toCanvas(twySide * 30, -halfLen + 10);
+          acHdg = (activeHdg + (twySide === 1 ? 90 : 270)) % 360;
+          acColor = '#10B981';
+        } else if (mode === 'overfly') {
+          modeLabel = 'OVERFLYING';
+          const p1 = toCanvas(-72, -14);
+          const p2 = toCanvas(72, 14);
+          acPt = toCanvas(-22, -4);
+          acHdg = (activeHdg + 78) % 360;
+          drawArrow(p1, p2, '#38BDF8', true);
+        } else if (mode === 'inbound') {
+          modeLabel = '10 NM INBOUND';
+          acPt = toCanvas(-cctSign * 56, -halfLen - 18);
+          acHdg = (Math.atan2(cx - acPt.x, -(cy - acPt.y)) * 180 / Math.PI + 360) % 360;
+          drawArrow(acPt, toCanvas(-cctSign * 10, -halfLen + 10), '#38BDF8', true);
+        } else if (mode === 'emergency') {
+          modeLabel = 'EMERGENCY';
+          acColor = '#EF4444';
+          acPt = toCanvas(-58, -16);
+          acHdg = (Math.atan2(cx - acPt.x, -(cy - acPt.y)) * 180 / Math.PI + 360) % 360;
+          ctx.strokeStyle = 'rgba(239,68,68,0.65)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(acPt.x, acPt.y, 16, 0, Math.PI * 2); ctx.stroke();
+          drawArrow(acPt, toCanvas(0, 0), '#EF4444', true);
+        }
+
+        drawAircraftIcon(ctx, acPt.x, acPt.y, acHdg, acColor, 1.0);
+      }
+
+      // Compass north arrow & live downwind windsock
       drawNorthArrow(ctx, W - 26, 26);
       drawWindsock(ctx, 44, H - 38, state.env.windDir, state.env.windSpd);
 
-      // Top-left label
+      // Header readout
       ctx.font = 'bold 10px JetBrains Mono, monospace';
-      ctx.fillStyle = '#38BDF8';
+      ctx.fillStyle = mode === 'emergency' ? '#F87171' : '#38BDF8';
       ctx.textAlign = 'left';
-      ctx.fillText(`${loc.icao} · ${loc.name.toUpperCase()} (${loc.airspaceType})`, 10, 16);
+      ctx.fillText(`${loc.icao} · ${loc.name.toUpperCase()} (${loc.airspaceType.replace('_','-')})`, 10, 16);
       ctx.fillStyle = '#94A3B8';
       ctx.font = '9px JetBrains Mono, monospace';
-      ctx.fillText(`ELEV ${loc.elev} FT · ${getCircuitForRunway(loc, state.env.activeRwy)} CCT · RWY ${state.env.activeRwy}`, 10, 29);
+      ctx.fillText(`RWY ${activeRwy} · ${activeCct} CCT · ${modeLabel}`, 10, 29);
     }
 
     // =========================================================================
