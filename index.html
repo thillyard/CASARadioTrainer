@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.6.2" />
+  <meta name="app-version" content="v2.6.4" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v2.6.2) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v2.6.4) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.2</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.6.4</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -454,11 +454,14 @@
 
               <!-- Realistic ATC / Other Traffic Response -->
               <div id="atcReplyBox" class="rounded-xl bg-amber-500/10 border border-amber-500/35 p-4 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span id="atcReplySpeaker" class="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                    <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-                    ATC / Traffic Response
-                  </span>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="atcReplySpeaker" class="text-xs font-semibold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                      <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                      ATC / Traffic Response
+                    </span>
+                    <span id="afruReplyBadge" class="hidden px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-[10px] font-mono font-semibold"></span>
+                  </div>
                   <button id="playAtcReplyBtn" type="button" class="text-xs text-amber-300 hover:text-amber-200 font-medium flex items-center gap-1">
                     <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                     Play Reply
@@ -896,7 +899,7 @@
                 <tr>
                   <td class="px-4 py-2.5 font-semibold">Kingscote <span class="font-mono text-sky-400">YKSC</span></td>
                   <td class="px-3 py-2.5">Class G / Certified</td>
-                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF 126.00</td>
+                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF/AFRU 126.00</td>
                   <td class="px-3 py-2.5 font-mono text-slate-400">FIA 123.05 · AWIS 127.45 · PAL 122.3</td>
                   <td class="px-3 py-2.5 text-xs text-slate-300">01/19 (1815 m asphalt), 06/24 (1134 m), 15/33 (1384 m asphalt)</td>
                   <td class="px-3 py-2.5 text-right font-mono">24 ft</td>
@@ -912,7 +915,7 @@
                 <tr>
                   <td class="px-4 py-2.5 font-semibold">Whyalla <span class="font-mono text-sky-400">YWHA</span></td>
                   <td class="px-3 py-2.5">Class G / Certified</td>
-                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF 126.90</td>
+                  <td class="px-3 py-2.5 font-mono text-amber-300">CTAF/AFRU 126.90</td>
                   <td class="px-3 py-2.5 font-mono text-slate-400">FIA 123.90 · AWIS 133.325</td>
                   <td class="px-3 py-2.5 text-xs text-slate-300">05/23 (1470 m), 17/35 (1836 m)</td>
                   <td class="px-3 py-2.5 text-right font-mono">41 ft</td>
@@ -1053,7 +1056,7 @@
 
   <!-- Version & Reference Footer -->
   <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
-    <div id="footerVersionText">CASA Radio Stack v2.6.2 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <div id="footerVersionText">CASA Radio Stack v2.6.4 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
     <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
   </footer>
 
@@ -1202,12 +1205,84 @@
       return last3.split('').map(c => PHONETIC_MAP[c] || c).join(' ');
     }
 
+    // Common browser Speech-to-Text misinterpretations of SA place names & aviation terms
+    const STT_ALIAS_RULES = [
+      // Aldinga (YADG)
+      [/\b(oldinga|aldinger|aldingga|aldina|alding|al\s+dinga|all\s+dinga|el\s+dinga|ol\s+dinga|holdinga)\b/g, 'aldinga'],
+      // Goolwa (YGWA)
+      [/\b(goolwah|gulwa|coolwa|goolewa|ghoulwa|goalwa|gool\s+wa|gool\s+war|gula)\b/g, 'goolwa'],
+      // Parafield (YPPF)
+      [/\b(para\s+field|parafelt|para\s+felt|pair\s+a\s+field|parafild)\b/g, 'parafield'],
+      // Kingscote (YKSC)
+      [/\b(kings\s+coat|kings\s+court|kingscourt|kingscoat|king\s+scote|kings\s+code|kingscoad)\b/g, 'kingscote'],
+      // Murray Bridge (YMBD)
+      [/\b(murraybridge|marie\s+bridge|mary\s+bridge|murry\s+bridge)\b/g, 'murray bridge'],
+      // Gawler (YGAW)
+      [/\b(gauler|gawla|gawlah|gaula|galla|gorela)\b/g, 'gawler'],
+      [/\bcaller\s+traffic\b/g, 'gawler traffic'],
+      // Whyalla (YWHA)
+      [/\b(wyalla|why\s+alla|yalla|wyala|wayalla)\b/g, 'whyalla'],
+      // Adelaide / Strathalbyn / Cape Jervis / aviation terms
+      [/\b(adelaid|addelaide|adelade)\b/g, 'adelaide'],
+      [/\b(strathalbin|strath\s+albyn|strath\s+albin|strath\s+alben)\b/g, 'strathalbyn'],
+      [/\bcape\s+(jervice|gervis|service)\b/g, 'cape jervis'],
+      [/\b(see\s+taf|sea\s+taf|c\s+taf)\b/g, 'ctaf'],
+      [/\b(cue\s+n\s+h|q\s+and\s+h)\b/g, 'qnh'],
+      [/\b(sar\s+time|sarr\s+time|saar\s+time)\b/g, 'sartime'],
+      [/\bmay\s+day\b/g, 'mayday'],
+    ];
+
+    const FUZZY_PLACE_WORDS = [
+      'aldinga', 'goolwa', 'parafield', 'kingscote', 'gawler',
+      'whyalla', 'adelaide', 'melbourne', 'brighton', 'semaphore', 'strathalbyn'
+    ];
+
+    function editDistance(a, b) {
+      if (a === b) return 0;
+      const al = a.length, bl = b.length;
+      if (Math.abs(al - bl) > 2) return 99;
+      const dp = Array.from({ length: al + 1 }, () => new Array(bl + 1).fill(0));
+      for (let i = 0; i <= al; i++) dp[i][0] = i;
+      for (let j = 0; j <= bl; j++) dp[0][j] = j;
+      for (let i = 1; i <= al; i++) {
+        for (let j = 1; j <= bl; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[al][bl];
+    }
+
+    function applyAviationSttCorrections(text) {
+      let out = text;
+      for (const [re, replacement] of STT_ALIAS_RULES) {
+        out = out.replace(re, replacement);
+      }
+      // Fuzzy fallback for close phonetic misspellings of place names (edit distance <= 2 for len >= 6)
+      return out.split(' ').map(w => {
+        if (w.length < 5 || FUZZY_PLACE_WORDS.includes(w)) return w;
+        let best = null;
+        let bestDist = 99;
+        for (const target of FUZZY_PLACE_WORDS) {
+          const maxDist = target.length >= 7 ? 2 : 1;
+          if (Math.abs(w.length - target.length) > maxDist) continue;
+          const d = editDistance(w, target);
+          if (d <= maxDist && d < bestDist) {
+            bestDist = d;
+            best = target;
+          }
+        }
+        return best || w;
+      }).join(' ');
+    }
+
     function normalizeText(str) {
-      return (str || '').toLowerCase()
+      const base = (str || '').toLowerCase()
         .replace(/['’]/g, '')
         .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+      return applyAviationSttCorrections(base);
     }
 
     // Converts spoken phonetic/number words to compact tokens for robust matching
@@ -2671,6 +2746,47 @@
       return fixed3.endsWith('0') ? clamped.toFixed(2) : fixed3;
     }
 
+    // Verified SA AFRU-equipped CTAF frequencies (ERSA 26 NOV 2026)
+    const AFRU_FREQS = {
+      '118.70': { name: 'Parafield CTAF', icao: 'YPPF', spoken: 'Parafield see-taf', afterHoursOnly: true },
+      '126.00': { name: 'Kingscote CTAF', icao: 'YKSC', spoken: 'Kingscote see-taf', afterHoursOnly: false },
+      '126.90': { name: 'Whyalla CTAF', icao: 'YWHA', spoken: 'Whyalla see-taf', afterHoursOnly: false },
+    };
+    const afruLastTriggered = {};
+
+    function getActiveAfru(f, scenario = null) {
+      const key = (Math.round(f * 40) / 40).toFixed(2);
+      const info = AFRU_FREQS[key];
+      if (!info) return null;
+      const s = scenario || (typeof getActiveScenario === 'function' ? getActiveScenario() : null);
+      if (info.afterHoursOnly && s && !s.isCtaf) return null;
+      return { key, ...info };
+    }
+
+    function playAfruBeep(onDone = null) {
+      if (!cfg.sfx) { if (onDone) onDone(); return; }
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) { if (onDone) onDone(); return; }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1000, now); // Standard Australian AFRU ~1 kHz beep
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.085, now + 0.015);
+        gain.gain.setValueAtTime(0.085, now + 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.33);
+        if (onDone) setTimeout(onDone, 360);
+      } catch (e) {
+        if (onDone) onDone();
+      }
+    }
+
     function lookupFreqName(f) {
       const r = Math.round(f * 40) / 40;
       const k3 = r.toFixed(3);
@@ -2726,7 +2842,8 @@
       if (document.activeElement !== khzInput) {
         khzInput.value = String(parts.khz).padStart(3, '0');
       }
-      activeLabel.textContent = lookupFreqName(activeFreq);
+      const activeAfru = getActiveAfru(activeFreq);
+      activeLabel.textContent = lookupFreqName(activeFreq) + (activeAfru ? ' · AFRU' : '');
       standbyLabel.textContent = lookupFreqName(standbyFreq);
       if (freqMatches(activeFreq, '120.90')) { atisStation = 'YPPF'; }
       else if (freqMatches(activeFreq, '134.50')) { atisStation = 'YPAD'; }
@@ -3259,7 +3376,26 @@
     function stopRecording(playBeep = true) {
       if (!isRecording && !recognition) return;
       isRecording = false;
-      if (playBeep) playRadioClick(false);
+      if (playBeep) {
+        playRadioClick(false);
+        const afru = getActiveAfru(activeFreq);
+        window._lastAfruEvent = null;
+        if (afru && txDurationSec >= 0.8) {
+          const nowMs = Date.now();
+          const lastMs = afruLastTriggered[afru.key] || 0;
+          const sendVoiceId = (nowMs - lastMs) > 300000; // First TX or >5 min idle -> voice ID
+          afruLastTriggered[afru.key] = nowMs;
+          window._lastAfruEvent = { ...afru, mode: sendVoiceId ? 'voice' : 'beep' };
+          setTimeout(() => {
+            if (isRecording || atisPlaying) return;
+            playAfruBeep(() => {
+              if (sendVoiceId && !isRecording && !atisPlaying) {
+                speakText(afru.spoken, (parseFloat(cfg.voiceRate) || 1.0) * 1.05, 1.0);
+              }
+            });
+          }, 220);
+        }
+      }
 
       if (txTimerInterval) {
         clearInterval(txTimerInterval);
@@ -4289,13 +4425,28 @@
       document.getElementById('atcReplySpeaker').textContent = reply.speaker;
       document.getElementById('atcReplyText').textContent = reply.spoken ? `"${reply.text}"` : reply.text;
       document.getElementById('atcReplyNote').textContent = reply.note || '';
+      const afruBadge = document.getElementById('afruReplyBadge');
+      const scenarioAfru = getActiveAfru(parseFloat(scenario.freq), scenario);
+      const tunedToAfru = scenarioAfru && freqMatches(activeFreq, scenario.freq);
+      if (afruBadge) {
+        if (tunedToAfru) {
+          const ev = window._lastAfruEvent;
+          afruBadge.classList.remove('hidden');
+          afruBadge.textContent = (ev && ev.mode === 'voice')
+            ? `AFRU: [Beep] "${scenarioAfru.name}"`
+            : `AFRU: [Beep-back]`;
+        } else {
+          afruBadge.classList.add('hidden');
+        }
+      }
       lastAtcReplySpoken = reply.spoken || '';
       const replyBtn = document.getElementById('playAtcReplyBtn');
       if (replyBtn) replyBtn.classList.toggle('hidden', !lastAtcReplySpoken);
-      if (lastAtcReplySpoken) {
+      if (lastAtcReplySpoken && scenario.id !== 'YPPF-AH-CTAF') {
+        const delayMs = (tunedToAfru && window._lastAfruEvent) ? (window._lastAfruEvent.mode === 'voice' ? 2100 : 900) : 450;
         setTimeout(() => {
           if (!atisPlaying && !isRecording) speakText(lastAtcReplySpoken, (parseFloat(cfg.voiceRate) || 1.0) * 1.04, 0.96);
-        }, 450);
+        }, delayMs);
       }
 
       document.getElementById('modelCallText').textContent = `"${scenario.modelCall}"`;
@@ -4949,11 +5100,13 @@
 
     // ================= APP VERSION & CHANGELOG =================
     const APP_VERSION = {
-      version: 'v2.6.2',
+      version: 'v2.6.4',
       buildDate: '2026-12-28',
       ersaRef: 'ERSA 26 NOV 2026',
       casaRef: 'AC 91-35 v1.1',
       changelog: [
+        { ver: 'v2.6.4', date: '2026-12-28', notes: 'Added simulated AFRU beep-back and voice ID for ERSA-verified SA AFRU CTAFs (YKSC 126.00, YWHA 126.90, YPPF AH 118.70).' },
+        { ver: 'v2.6.3', date: '2026-12-28', notes: 'Added tolerant Speech-to-Text alias and fuzzy matching for SA place names (e.g. Oldinga → Aldinga, Kings coat → Kingscote) and aviation terms.' },
         { ver: 'v2.6.2', date: '2026-12-28', notes: 'Split mobile header into two rows (title + version on line 1, navigation & callsign controls on line 2).' },
         { ver: 'v2.6.1', date: '2026-12-28', notes: 'Fixed runway designation orientation on all airfield diagrams (threshold numbers now match landing heading) and fixed misplaced ATC reply entries.' },
         { ver: 'v2.6.0', date: '2026-12-28', notes: 'Added HTML version metadata, header/footer version badge, Settings build readout, and Changelog modal. Fixed voice STT phonetic callsign collapse scoring.' },
