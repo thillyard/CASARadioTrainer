@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.2.1" />
+  <meta name="app-version" content="v3.2.2" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.2.1) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.2.2) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.2.1</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.2.2</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1513,11 +1513,12 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.2.1',
+      version: 'v3.2.2',
       buildDate: '2026-12-28',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.2.2', date: '2026-12-29', notes: 'Fixed repeated Chrome microphone permission prompts on every PTT press by caching the audio meter stream across transmissions and only opening getUserMedia when already permitted (graceful TX meter fallback otherwise).' },
         { ver: 'v3.2.0', date: '2026-12-29', notes: 'Chained ATIS/AWIS loop via speech onend (never cuts off mid-broadcast; lights COPIED green on completion). Restored live MOD audio level meter. Added dedicated Aircraft Configuration and Airfield & Weather panels above Scenarios. Fixed all SSR transponder keypad/mode buttons (0–7, STBY/ON/ALT, VFR, IDENT, CLR) and added ATC incorrect-squawk detection.' },
         { ver: 'v3.1.9', date: '2026-12-28', notes: 'Upgraded ATIS/AWIS broadcasts with realistic Australian operational info: UTC time, visibility, cloud, temp/dewpoint, gusts, computed crosswind, RH circuit notice, and random aerodrome notices (birds, works, taxiway closure, wet runway), plus distinct AWIS wording without info letter.' },
         { ver: 'v3.1.6', date: '2026-12-28', notes: 'Added per-runway circuit directions (circuitByRwy, e.g. YADG 21 RH / 03 LH, YGWA 01/09/34 RH, YPPF 21R/03R RH) editable in Setup via RH Runways, and updated MFD diagram to draw all published runways with parallel-runway separation and active runway highlighting.' },
@@ -3403,11 +3404,12 @@
 
     // ================= LEVEL METER VISUALIZER =================
 
-    // Live MOD audio level meter (AnalyserNode + smooth TX fallback)
+    // Live MOD audio level meter (reuses a single mic stream — never re-prompts Chrome on every PTT)
     let meterRaf = null;
     let meterStream = null;
     let meterAnalyser = null;
     let meterData = null;
+    let meterMicAttempted = false;
     function drawIdleMeter() {
       const c = document.getElementById('levelCanvas');
       if (!c) return;
@@ -3426,13 +3428,34 @@
     }
     function stopAudioMeter() {
       if (meterRaf) { cancelAnimationFrame(meterRaf); meterRaf = null; }
-      if (meterStream) { meterStream.getTracks().forEach(t => t.stop()); meterStream = null; }
-      meterAnalyser = null;
-      meterData = null;
+      // Keep meterStream alive & cached so Chrome doesn't re-prompt for mic access on every PTT
       drawIdleMeter();
     }
+    function attachMeterStream() {
+      if (meterStream || meterMicAttempted || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      // Only open getUserMedia if microphone permission is already granted (avoids duplicate prompt with SpeechRecognition)
+      const tryOpen = () => {
+        if (meterStream || meterMicAttempted) return;
+        meterMicAttempted = true;
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+          meterStream = stream;
+          const ac = ensureAudioCtx();
+          if (!ac) return;
+          const src = ac.createMediaStreamSource(stream);
+          meterAnalyser = ac.createAnalyser();
+          meterAnalyser.fftSize = 64;
+          meterData = new Uint8Array(meterAnalyser.frequencyBinCount);
+          src.connect(meterAnalyser);
+        }).catch(() => {});
+      };
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'microphone' }).then(res => {
+          if (res.state === 'granted') tryOpen();
+        }).catch(() => {});
+      }
+    }
     function startAudioMeter() {
-      stopAudioMeter();
+      if (meterRaf) { cancelAnimationFrame(meterRaf); meterRaf = null; }
       const c = document.getElementById('levelCanvas');
       if (!c) return;
       const W = c.width = Math.max(160, c.clientWidth || 220);
@@ -3459,19 +3482,7 @@
         meterRaf = requestAnimationFrame(renderFrame);
       };
       meterRaf = requestAnimationFrame(renderFrame);
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-          if (!state.isRecording) { stream.getTracks().forEach(t => t.stop()); return; }
-          meterStream = stream;
-          const ac = ensureAudioCtx();
-          if (!ac) return;
-          const src = ac.createMediaStreamSource(stream);
-          meterAnalyser = ac.createAnalyser();
-          meterAnalyser.fftSize = 64;
-          meterData = new Uint8Array(meterAnalyser.frequencyBinCount);
-          src.connect(meterAnalyser);
-        }).catch(() => {});
-      }
+      attachMeterStream();
     }
     let recognition = null;
     function getSpeechRecognitionClass() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
@@ -4560,6 +4571,7 @@
         if (e.code === 'Space' && state.isRecording) { e.preventDefault(); stopRecording(true); }
       });
       window.addEventListener('blur', () => { if (state.isRecording) stopRecording(false); });
+      window.addEventListener('beforeunload', () => { if (meterStream) meterStream.getTracks().forEach(t => t.stop()); });
 
       // Score & clear
       document.getElementById('scoreBtn')?.addEventListener('click', submitAndScore);
