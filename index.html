@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v2.7.7" />
+  <meta name="app-version" content="v2.8.1" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v2.7.7) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v2.8.1) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.7.7</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v2.8.1</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -325,6 +325,22 @@
               <button data-cat="Emergency" class="cat-pill px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800/80 text-slate-400 border border-slate-700 hover:text-slate-200 transition-colors">Emergency</button>
             </div>
 
+            <!-- Continuous Flight Chains (Sorties) -->
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800/90 p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-semibold flex items-center gap-1">
+                  <i data-lucide="route" class="w-3 h-3"></i>
+                  Flight Chains (Sorties)
+                </span>
+                <span id="sortieActiveTag" class="hidden text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ACTIVE</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5" id="sortieButtons">
+                <button type="button" data-sortie="YADG-YKSC" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-[10px] font-mono text-slate-200 transition-colors">YADG→YKSC</button>
+                <button type="button" data-sortie="YPPF-LOCAL" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-[10px] font-mono text-slate-200 transition-colors">YPPF Ops</button>
+                <button type="button" data-sortie="SOUTH-NAV" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-sky-500/20 border border-slate-700 hover:border-sky-500/40 text-[10px] font-mono text-slate-200 transition-colors">YADG→YGWA</button>
+              </div>
+            </div>
+
             <!-- Scenario Cards List -->
             <div id="scenarioList" class="space-y-2 max-h-[680px] overflow-y-auto pr-1"></div>
             </div>
@@ -359,6 +375,30 @@
 
             <!-- Briefing Content -->
             <div class="p-5 space-y-4">
+              <!-- Active Flight Chain / Sortie Banner -->
+              <div id="sortieBanner" class="hidden rounded-xl bg-sky-500/10 border border-sky-500/35 px-3.5 py-2.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-mono font-semibold text-sky-300" id="sortieBannerTitle">SORTIE</div>
+                  <div class="flex items-center gap-1.5">
+                    <button id="sortiePrevBtn" type="button" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-200">← Prev</button>
+                    <button id="sortieNextBtn" type="button" class="px-2 py-0.5 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-[10px] font-mono">Next Leg →</button>
+                    <button id="sortieExitBtn" type="button" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-red-500/20 border border-slate-700 text-[10px] font-mono text-slate-400 hover:text-red-300">Exit</button>
+                  </div>
+                </div>
+                <div id="sortieLegsStrip" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono"></div>
+              </div>
+
+              <!-- Dynamic Wind, Runway & QNH Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-950/80 border border-slate-800/90 px-3 py-1.5 text-[11px] font-mono">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
+                  <span>WIND <strong id="envWindText" class="text-emerald-300">210/10 kt</strong></span>
+                  <span>QNH <strong id="envQnhText" class="text-amber-300">1018 hPa</strong></span>
+                  <span>SQK <strong id="envSqkText" class="text-sky-300">1200</strong></span>
+                  <span id="envLockHint" class="hidden text-[10px] text-sky-400">LOCKED FOR SORTIE</span>
+                </div>
+                <button id="randomizeEnvBtn" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] text-slate-200 transition-colors" title="Generate new random wind, QNH & assigned squawk">↻ New WX</button>
+              </div>
+
               <div>
                 <h1 id="scenarioTitle" class="text-lg sm:text-xl font-bold text-white tracking-tight">Aldinga — Taxiing for Circuits</h1>
                 <p id="scenarioBrief" class="mt-1.5 text-sm text-slate-300 leading-relaxed"></p>
@@ -476,6 +516,20 @@
                 </div>
                 <p id="atcReplyText" class="text-sm font-mono text-amber-100 leading-relaxed"></p>
                 <p id="atcReplyNote" class="text-xs text-amber-200/75"></p>
+
+                <!-- Step 2: Two-Way Mandatory Readback Loop -->
+                <div id="readbackLoopPanel" class="hidden mt-3 pt-3 border-t border-amber-500/25 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Step 2 · Mandatory Readback</span>
+                    <button id="loadReadbackFromMicBtn" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300">Copy from Mic Box</button>
+                  </div>
+                  <div id="readbackReqTags" class="flex flex-wrap gap-1.5 text-[10px] font-mono"></div>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="readbackInput" type="text" placeholder="Enter or copy your readback (e.g. holding point, QNH, squawk, callsign)..." class="flex-1 rounded-lg bg-slate-950/90 border border-slate-700 focus:border-sky-500 outline-none px-3 py-1.5 text-xs font-mono text-slate-100" />
+                    <button id="checkReadbackBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shrink-0">Check Readback</button>
+                  </div>
+                  <div id="readbackFeedback" class="hidden space-y-1.5"></div>
+                </div>
               </div>
 
               <!-- Model Call Comparison -->
@@ -1211,7 +1265,7 @@
 
   <!-- Version & Reference Footer -->
   <footer class="max-w-[1600px] mx-auto px-4 pb-6 pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500 border-t border-slate-800/70">
-    <div id="footerVersionText">CASA Radio Stack v2.7.7 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
+    <div id="footerVersionText">CASA Radio Stack v2.8.1 · Build 2026-12-28 · ERSA 26 NOV 2026 · AC 91-35 v1.1</div>
     <button id="openChangelogBtn" type="button" class="text-sky-400 hover:text-sky-300 underline decoration-sky-500/40 underline-offset-2 transition-colors">Changelog</button>
   </footer>
 
@@ -2920,9 +2974,10 @@
       const baseHdg = rwy.startsWith('21') || rwy.startsWith('23') || rwy.startsWith('19') ? 210
         : rwy.startsWith('03') || rwy.startsWith('05') || rwy.startsWith('01') ? 30
         : rwy.startsWith('26') ? 260 : 300;
-      const windDir = String(((baseHdg + Math.floor(Math.random() * 41) - 20) + 360) % 360 || 360).padStart(3, '0');
-      const windSpd = 6 + Math.floor(Math.random() * 14);
-      const qnh = 1009 + Math.floor(Math.random() * 18);
+      const useEnv = typeof flightEnv !== 'undefined' && flightEnv && flightEnv.qnh;
+      const windDir = useEnv ? flightEnv.windDir : String(((baseHdg + Math.floor(Math.random() * 41) - 20) + 360) % 360 || 360).padStart(3, '0');
+      const windSpd = useEnv ? flightEnv.windSpd : (6 + Math.floor(Math.random() * 14));
+      const qnh = useEnv ? flightEnv.qnh : (1009 + Math.floor(Math.random() * 18));
       const temp = 14 + Math.floor(Math.random() * 19);
       const rwySpoken = rwy.replace(/\b\d+\b/g, m => spellDigits(m));
       const visOptions = ['greater than one zero kilometres', 'one zero kilometres', 'eight kilometres'];
@@ -4182,6 +4237,78 @@
       ctx.restore();
     }
 
+    function drawWindsock(ctx, x, y, windDirDeg, windSpdKt) {
+      const dir = parseFloat(windDirDeg);
+      const spd = parseFloat(windSpdKt);
+      if (isNaN(dir) || isNaN(spd)) return;
+      // Aviation windsock cone points DOWNWIND (180° opposite where wind blows FROM)
+      const tailDeg = (dir + 180) % 360;
+      const ext = Math.max(0.35, Math.min(1.0, spd / 15));
+      const coneLen = 14 + ext * 16; // 19.6 px light -> 30 px full 15+ kt
+
+      ctx.save();
+      // Subtle translucent circular windsock housing bezel
+      ctx.beginPath();
+      ctx.arc(x, y, 24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(11, 14, 17, 0.72)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Rotate so local -Y points along tailDeg (North-Up canvas convention)
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate((tailDeg * Math.PI) / 180);
+
+      // Tapered 5-stripe orange/white windsock cone
+      const stripes = 5;
+      const wStart = 4.6;
+      const wEnd = 1.6;
+      for (let i = 0; i < stripes; i++) {
+        const t0 = i / stripes;
+        const t1 = (i + 1) / stripes;
+        const y0 = -t0 * coneLen;
+        const y1 = -t1 * coneLen;
+        const hw0 = wStart + (wEnd - wStart) * t0;
+        const hw1 = wStart + (wEnd - wStart) * t1;
+        ctx.beginPath();
+        ctx.moveTo(-hw0, y0);
+        ctx.lineTo(hw0, y0);
+        ctx.lineTo(hw1, y1);
+        ctx.lineTo(-hw1, y1);
+        ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#F97316' : '#F8FAFC';
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.6)';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(-wStart, 0);
+      ctx.lineTo(-wEnd, -coneLen);
+      ctx.lineTo(wEnd, -coneLen);
+      ctx.lineTo(wStart, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      // Mast pivot dot
+      ctx.beginPath();
+      ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fill();
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Compact wind readout below bezel
+      ctx.font = 'bold 8px JetBrains Mono, monospace';
+      ctx.fillStyle = '#FDBA74';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${String(Math.round(dir)).padStart(3, '0')}/${String(Math.round(spd)).padStart(2, '0')}KT`, x, y + 33);
+      ctx.restore();
+    }
+
     function drawScenarioMfd(scenario) {
       const canvas = document.getElementById('mfdCanvas');
       if (!canvas) return;
@@ -4456,6 +4583,9 @@
       }
 
       drawNorthArrow(ctx, w - 26, 30);
+      if (typeof flightEnv !== 'undefined' && flightEnv) {
+        drawWindsock(ctx, w - 38, h - 42, flightEnv.windDir, flightEnv.windSpd);
+      }
     }
 
     function renderActiveScenario() {
@@ -4872,6 +5002,8 @@
         }, delayMs);
       }
 
+      if (typeof setupReadbackLoop === 'function') setupReadbackLoop(scenario, result);
+      if (typeof recordSortieScore === 'function') recordSortieScore(scenario.id, result.total);
       document.getElementById('modelCallText').textContent = `"${scenario.modelCall}"`;
       document.getElementById('modelCallNote').textContent = scenario.modelNote;
       lucide.createIcons();
@@ -5524,11 +5656,13 @@
 
     // ================= APP VERSION & CHANGELOG =================
     const APP_VERSION = {
-      version: 'v2.7.7',
+      version: 'v2.8.1',
       buildDate: '2026-12-28',
       ersaRef: 'ERSA 26 NOV 2026',
       casaRef: 'AC 91-35 v1.1',
       changelog: [
+        { ver: 'v2.8.1', date: '2026-12-28', notes: 'Added live orange-and-white striped windsock to all airfield and tactical MFD diagrams, synced to dynamic wind direction and speed.' },
+        { ver: 'v2.8.0', date: '2026-12-28', notes: 'Major upgrade: Dynamic Wind/QNH/Squawk environment synced with ATIS, Two-Way Mandatory Readback Loops on ATC scenarios, and 3 Continuous Flight Chains (multi-leg sorties) with locked sortie weather and live leg scoring.' },
         { ver: 'v2.7.7', date: '2026-12-28', notes: 'Added real-time context-aware place-name correction before "traffic" and at CTAF closings, plus relaxed matchesLocationLoose() scoring.' },
         { ver: 'v2.7.6', date: '2026-12-28', notes: 'Converted live STT numbers and slash-formatted runways (e.g. 2/1, 21L, 127.15, 3,500, 1018) directly into spoken aviation words.' },
         { ver: 'v2.7.5', date: '2026-12-28', notes: 'Boosted VHF squelch bursts, AFRU tone, and PTT press/release clicks; restored missing PTT-press click in startRecording().' },
@@ -6191,9 +6325,319 @@
       renderSetupModule();
     }
 
+
+    // ================= v2.8.0: DYNAMIC WX/QNH, TWO-WAY READBACK & FLIGHT CHAINS =================
+    let flightEnv = {
+      windDir: '210',
+      windSpd: 10,
+      qnh: 1018,
+      assignedSqk: '4312',
+      locked: false,
+    };
+
+    const FLIGHT_CHAINS = {
+      'YADG-YKSC': {
+        name: 'Aldinga → Kingscote (Island Crossing)',
+        legs: ['YADG-ROLLING-DEP', 'FIA-FLIGHTFOLLOW', 'MEL-POSREP', 'YKSC-AWIS-INB', 'MEL-SARTIME'],
+      },
+      'YPPF-LOCAL': {
+        name: 'Parafield Class D Local Ops',
+        legs: ['YPPF-GND', 'YPPF-READY', 'YPPF-READBACK', 'YPPF-INBOUND'],
+      },
+      'SOUTH-NAV': {
+        name: 'Aldinga → Goolwa → Aldinga (VFR Nav)',
+        legs: ['YADG-TAXI', 'YADG-ROLLING-DEP', 'YGWA-INBOUND', 'YGWA-DEP-CLIMB', 'YADG-BASE'],
+      },
+    };
+
+    let activeSortie = null; // { key, name, legs, idx, scores: {} }
+    let activeReadbackSpec = null;
+
+    function randomAssignedSquawk() {
+      const d = () => Math.floor(Math.random() * 8);
+      let code = `${1 + Math.floor(Math.random() * 5)}${d()}${d()}${d()}`;
+      if (['1200', '7500', '7600', '7700'].includes(code)) code = '4312';
+      return code;
+    }
+
+    function randomizeFlightEnv(force = false) {
+      if (flightEnv.locked && !force) { renderFlightEnvBar(); return; }
+      const dirs = [20, 30, 50, 90, 140, 170, 190, 210, 230, 270, 300, 340];
+      const pickDir = dirs[Math.floor(Math.random() * dirs.length)];
+      flightEnv.windDir = String(pickDir).padStart(3, '0');
+      flightEnv.windSpd = 5 + Math.floor(Math.random() * 16);
+      flightEnv.qnh = 1008 + Math.floor(Math.random() * 21);
+      flightEnv.assignedSqk = randomAssignedSquawk();
+      renderFlightEnvBar();
+      if (typeof drawScenarioMfd === 'function' && typeof getActiveScenario === 'function') {
+        drawScenarioMfd(getActiveScenario());
+      }
+      // Keep ATIS synced with the live QNH & wind
+      if (typeof generateAtis === 'function' && typeof atisStation !== 'undefined') {
+        const cur = atisData[atisStation]?.letter || null;
+        generateAtis(atisStation, cur);
+      }
+    }
+
+    function renderFlightEnvBar() {
+      const wEl = document.getElementById('envWindText');
+      const qEl = document.getElementById('envQnhText');
+      const sEl = document.getElementById('envSqkText');
+      const lEl = document.getElementById('envLockHint');
+      if (wEl) wEl.textContent = `${flightEnv.windDir}/${String(flightEnv.windSpd).padStart(2, '0')} kt`;
+      if (qEl) {
+        const curSc = (typeof getActiveScenario === 'function') ? getActiveScenario() : null;
+        const hideQnh = examMode && curSc && SCENARIO_ATIS_REQ[curSc.id];
+        qEl.textContent = hideQnh ? 'COPY ATIS' : `${flightEnv.qnh} hPa`;
+      }
+      if (sEl) sEl.textContent = flightEnv.assignedSqk;
+      if (lEl) lEl.classList.toggle('hidden', !flightEnv.locked);
+    }
+
+    function getReadbackSpec(scenario) {
+      const q = String(flightEnv.qnh);
+      const qW = spellDigits(q);
+      const sq = flightEnv.assignedSqk;
+      const sqW = spellDigits(sq);
+      const cs = cfg.callsign || 'VH-SPT';
+      const specs = {
+        'YPPF-GND': {
+          replyText: `${callsignToPhonetic(cs)}, taxi to holding point runway two one left via taxiway Alpha, QNH ${qW}.`,
+          items: [
+            { label: 'RWY 21L', test: (n) => /(21|two one)\s*(l|left)/.test(n) },
+            { label: 'TWY Alpha', test: (n) => /(alpha|alfa|taxiway a)/.test(n) },
+            { label: `QNH ${q}`, test: (n) => n.includes(q) || n.includes(qW) },
+            { label: cs, test: (n, r) => matchesCallsign(r, cs, true) !== 'none' },
+          ],
+          confirm: `${callsignToPhonetic(cs)}, readback correct, report ready at holding point.`,
+        },
+        'YPPF-READY': {
+          replyText: `${callsignToPhonetic(cs)}, runway two one left, line up and wait.`,
+          items: [
+            { label: 'Line up and wait', test: (n) => /line\s*up/.test(n) && /wait/.test(n) },
+            { label: 'RWY 21L', test: (n) => /(21|two one)\s*(l|left)/.test(n) },
+            { label: cs, test: (n, r) => matchesCallsign(r, cs, true) !== 'none' },
+          ],
+          confirm: `${callsignToPhonetic(cs)}, readback correct, stand by for takeoff.`,
+        },
+        'YPPF-INBOUND': {
+          replyText: `${callsignToPhonetic(cs)}, join downwind runway two one left, QNH ${qW}, report downwind.`,
+          items: [
+            { label: 'Join downwind', test: (n) => /downwind/.test(n) },
+            { label: 'RWY 21L', test: (n) => /(21|two one)\s*(l|left)/.test(n) },
+            { label: `QNH ${q}`, test: (n) => n.includes(q) || n.includes(qW) },
+            { label: cs, test: (n, r) => matchesCallsign(r, cs, true) !== 'none' },
+          ],
+          confirm: `${callsignToPhonetic(cs)}, readback correct.`,
+        },
+        'YPAD-APP': {
+          replyText: `${callsignToPhonetic(cs)}, identified, cleared to Adelaide via direct, expect runway two three, QNH ${qW}.`,
+          items: [
+            { label: 'Cleared Adelaide', test: (n) => /adelaide/.test(n) },
+            { label: 'RWY 23', test: (n) => /(23|two three)/.test(n) },
+            { label: `QNH ${q}`, test: (n) => n.includes(q) || n.includes(qW) },
+            { label: cs, test: (n, r) => matchesCallsign(r, cs, false) !== 'none' },
+          ],
+          confirm: `${callsignToPhonetic(cs)}, readback correct.`,
+        },
+        'YPAD-COASTAL': {
+          replyText: `${callsignToPhonetic(cs)}, cleared coastal transit to Semaphore not above one thousand five hundred, squawk ${sqW}, QNH ${qW}.`,
+          items: [
+            { label: 'Not above 1,500', test: (n) => /(1500|one\s*thousand\s*five|one\s*five)/.test(n) },
+            { label: `Squawk ${sq}`, test: (n) => n.includes(sq) || n.includes(sqW) },
+            { label: `QNH ${q}`, test: (n) => n.includes(q) || n.includes(qW) },
+            { label: cs, test: (n, r) => matchesCallsign(r, cs, false) !== 'none' },
+          ],
+          confirm: `${callsignToPhonetic(cs)}, readback correct.`,
+        },
+        'FIA-FLIGHTFOLLOW': {
+          replyText: `${callsignToPhonetic(cs)}, Adelaide Centre, flight following available, squawk ${sqW}, Adelaide QNH ${qW}.`,
+          items: [
+            { label: `Squawk ${sq}`, test: (n) => n.includes(sq) || n.includes(sqW) },
+            { label: `QNH ${q}`, test: (n) => n.includes(q) || n.includes(qW) },
+            { label: cs, test: (n, r) => matchesCallsign(r, cs, false) !== 'none' },
+          ],
+          confirm: `${callsignToPhonetic(cs)}, identified, readback correct.`,
+        },
+        'FIA-RADIO-CHECK': {
+          replyText: `${callsignToPhonetic(cs)}, readability five, Adelaide Area QNH ${qW}.`,
+          items: [
+            { label: `QNH ${q}`, test: (n) => n.includes(q) || n.includes(qW) },
+            { label: cs, test: (n, r) => matchesCallsign(r, cs, true) !== 'none' },
+          ],
+          confirm: `${callsignToPhonetic(cs)}, readback correct.`,
+        },
+      };
+      return specs[scenario.id] || null;
+    }
+
+    function setupReadbackLoop(scenario, result) {
+      const panel = document.getElementById('readbackLoopPanel');
+      const tagsEl = document.getElementById('readbackReqTags');
+      const fbEl = document.getElementById('readbackFeedback');
+      const inputEl = document.getElementById('readbackInput');
+      if (!panel) return;
+      const spec = getReadbackSpec(scenario);
+      if (!spec || result.total < 55) {
+        activeReadbackSpec = null;
+        panel.classList.add('hidden');
+        return;
+      }
+      activeReadbackSpec = spec;
+      // Refresh reply text with dynamic QNH & squawk so it always matches the live flightEnv bar
+      document.getElementById('atcReplyText').textContent = `"${spec.replyText}"`;
+      lastAtcReplySpoken = spec.replyText;
+      if (tagsEl) {
+        tagsEl.innerHTML = spec.items.map(it =>
+          `<span class="px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/30 text-sky-200">${escapeHtml(it.label)}</span>`
+        ).join('');
+      }
+      if (inputEl) inputEl.value = '';
+      if (fbEl) { fbEl.innerHTML = ''; fbEl.classList.add('hidden'); }
+      panel.classList.remove('hidden');
+    }
+
+    function evaluateReadback() {
+      if (!activeReadbackSpec) return;
+      const raw = (document.getElementById('readbackInput')?.value || '').trim();
+      const fbEl = document.getElementById('readbackFeedback');
+      if (!raw || !fbEl) return;
+      const norm = normalizeText(convertDigitsToAviationWords(raw));
+      const results = activeReadbackSpec.items.map(it => ({ label: it.label, hit: Boolean(it.test(norm, raw)) }));
+      const allHit = results.every(r => r.hit);
+      const missed = results.filter(r => !r.hit).map(r => r.label);
+      const chips = results.map(r =>
+        `<span class="px-2 py-0.5 rounded font-mono text-[10px] border ${r.hit ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-red-500/15 border-red-500/40 text-red-300'}">${r.hit ? '✓' : '✗'} ${escapeHtml(r.label)}</span>`
+      ).join(' ');
+      const replyLine = allHit
+        ? activeReadbackSpec.confirm
+        : `${callsignToPhonetic(cfg.callsign || 'VH-SPT')}, say again ${missed.join(', ')}.`;
+      fbEl.innerHTML = `
+        <div class="flex flex-wrap gap-1.5">${chips}</div>
+        <div class="text-xs font-mono ${allHit ? 'text-emerald-300' : 'text-amber-300'}">ATC: "${escapeHtml(replyLine)}"</div>
+      `;
+      fbEl.classList.remove('hidden');
+      if (!atisPlaying && !isRecording) speakText(replyLine, (parseFloat(cfg.voiceRate) || 1.0) * 1.04, 0.96);
+    }
+
+    function startSortie(key) {
+      const def = FLIGHT_CHAINS[key];
+      if (!def) return;
+      activeSortie = { key, name: def.name, legs: [...def.legs], idx: 0, scores: {} };
+      flightEnv.locked = true;
+      randomizeFlightEnv(true);
+      currentCategory = 'All';
+      currentScenarioId = activeSortie.legs[0];
+      renderSortieBanner();
+      renderScenarioList();
+      renderActiveScenario();
+      showToast(`Sortie started: ${def.name}`);
+    }
+
+    function recordSortieScore(scenarioId, score) {
+      if (!activeSortie || !activeSortie.legs.includes(scenarioId)) return;
+      activeSortie.scores[scenarioId] = score;
+      renderSortieBanner();
+    }
+
+    function renderSortieBanner() {
+      const banner = document.getElementById('sortieBanner');
+      const activeTag = document.getElementById('sortieActiveTag');
+      if (!banner) return;
+      if (!activeSortie) {
+        banner.classList.add('hidden');
+        if (activeTag) activeTag.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      if (activeTag) activeTag.classList.remove('hidden');
+      const doneScores = Object.values(activeSortie.scores);
+      const avgText = doneScores.length ? ` · Avg ${Math.round(doneScores.reduce((a, b) => a + b, 0) / doneScores.length)}%` : '';
+      document.getElementById('sortieBannerTitle').textContent = `SORTIE: ${activeSortie.name} · Leg ${activeSortie.idx + 1}/${activeSortie.legs.length}${avgText}`;
+      const strip = document.getElementById('sortieLegsStrip');
+      if (strip) {
+        strip.innerHTML = activeSortie.legs.map((id, i) => {
+          const sc = activeSortie.scores[id];
+          const isCur = i === activeSortie.idx;
+          const cls = isCur
+            ? 'bg-sky-500/25 border-sky-400 text-sky-200 font-bold'
+            : (sc !== undefined ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-400');
+          return `<button type="button" data-sortie-leg="${i}" class="px-2 py-0.5 rounded border ${cls}">${i + 1}. ${escapeHtml(id.split('-')[0])}${sc !== undefined ? ' ' + sc + '%' : ''}</button>`;
+        }).join('');
+        strip.querySelectorAll('[data-sortie-leg]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeSortie.idx = parseInt(btn.dataset.sortieLeg, 10);
+            currentScenarioId = activeSortie.legs[activeSortie.idx];
+            document.getElementById('transcriptInput').value = '';
+            document.getElementById('scoreCard').classList.add('hidden');
+            renderSortieBanner();
+            renderScenarioList();
+            renderActiveScenario();
+          });
+        });
+      }
+      const nextBtn = document.getElementById('sortieNextBtn');
+      if (nextBtn) {
+        nextBtn.textContent = activeSortie.idx < activeSortie.legs.length - 1 ? 'Next Leg →' : 'Finish Sortie';
+      }
+    }
+
+    function initV28Features() {
+      randomizeFlightEnv(true);
+      document.getElementById('randomizeEnvBtn')?.addEventListener('click', () => {
+        randomizeFlightEnv(true);
+        showToast(`New WX: ${flightEnv.windDir}/${flightEnv.windSpd} kt · QNH ${flightEnv.qnh} hPa`);
+      });
+      document.getElementById('loadReadbackFromMicBtn')?.addEventListener('click', () => {
+        const srcVal = document.getElementById('transcriptInput')?.value || '';
+        const dst = document.getElementById('readbackInput');
+        if (dst) { dst.value = srcVal; dst.focus(); }
+      });
+      document.getElementById('checkReadbackBtn')?.addEventListener('click', evaluateReadback);
+      document.getElementById('readbackInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); evaluateReadback(); }
+      });
+      document.querySelectorAll('[data-sortie]').forEach(btn => {
+        btn.addEventListener('click', () => startSortie(btn.dataset.sortie));
+      });
+      document.getElementById('sortiePrevBtn')?.addEventListener('click', () => {
+        if (!activeSortie || activeSortie.idx <= 0) return;
+        activeSortie.idx--;
+        currentScenarioId = activeSortie.legs[activeSortie.idx];
+        document.getElementById('transcriptInput').value = '';
+        document.getElementById('scoreCard').classList.add('hidden');
+        renderSortieBanner(); renderScenarioList(); renderActiveScenario();
+      });
+      document.getElementById('sortieNextBtn')?.addEventListener('click', () => {
+        if (!activeSortie) return;
+        if (activeSortie.idx < activeSortie.legs.length - 1) {
+          activeSortie.idx++;
+          currentScenarioId = activeSortie.legs[activeSortie.idx];
+          document.getElementById('transcriptInput').value = '';
+          document.getElementById('scoreCard').classList.add('hidden');
+          renderSortieBanner(); renderScenarioList(); renderActiveScenario();
+        } else {
+          const vals = Object.values(activeSortie.scores);
+          const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+          showToast(`Sortie complete! ${vals.length}/${activeSortie.legs.length} legs · Avg ${avg}%`);
+          activeSortie = null;
+          flightEnv.locked = false;
+          renderSortieBanner();
+          renderFlightEnvBar();
+        }
+      });
+      document.getElementById('sortieExitBtn')?.addEventListener('click', () => {
+        activeSortie = null;
+        flightEnv.locked = false;
+        renderSortieBanner();
+        renderFlightEnvBar();
+      });
+    }
+
     window.addEventListener('load', () => {
       initSetupModule();
       init();
+      initV28Features();
       initVersionUi();
     });
   </script>
