@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.1.6" />
+  <meta name="app-version" content="v3.1.9" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.1.6) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.1.9) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.1.6</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.1.9</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1470,11 +1470,12 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.1.6',
+      version: 'v3.1.9',
       buildDate: '2026-12-28',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.1.9', date: '2026-12-28', notes: 'Upgraded ATIS/AWIS broadcasts with realistic Australian operational info: UTC time, visibility, cloud, temp/dewpoint, gusts, computed crosswind, RH circuit notice, and random aerodrome notices (birds, works, taxiway closure, wet runway), plus distinct AWIS wording without info letter.' },
         { ver: 'v3.1.6', date: '2026-12-28', notes: 'Added per-runway circuit directions (circuitByRwy, e.g. YADG 21 RH / 03 LH, YGWA 01/09/34 RH, YPPF 21R/03R RH) editable in Setup via RH Runways, and updated MFD diagram to draw all published runways with parallel-runway separation and active runway highlighting.' },
         { ver: 'v3.1.1', date: '2026-12-28', notes: 'Restored mouse-wheel scrolling and direct typing on Standby MHz (±1) & kHz (±0.025) inputs, restored ATIS/AWIS quick-tune station buttons (YPPF, YPAD, YKSC, YWHA), live TUNED badge, and Loop playback.' },
         { ver: 'v3.1.0', date: '2026-12-28', notes: 'Renamed Flight Chains to Full Flight Exercises. Upgraded XC Nav into a true point-to-point route (Origin → Destination) with automatic per-leg airfield switching and airspace-transition legs (CTAF, No-CTAF, Class D, Class C).' },
@@ -1897,7 +1898,7 @@
       lastResult: null,
       radio: { activeFreq: 127.15, standbyFreq: 130.45 },
       xpdr: { code: '1200', mode: 'ALT', identActive: false, entryBuffer: '' },
-      env: { windDir: 210, windSpd: 10, qnh: 1018, atisLetter: 'C', assignedSquawk: '4312', activeRwy: '21' },
+      env: { windDir: 210, windSpd: 10, gustKt: 0, qnh: 1018, temp: 21, dew: 12, vis: 'greater than 10 kilometres', cloud: 'few at 3,500 feet', opsNote: '', atisUtc: '0430', atisLetter: 'C', assignedSquawk: '4312', activeRwy: '21' },
       atis: { playing: false, lastStation: null, currentText: '' },
       sortie: null,
       readbackSpec: null,
@@ -2123,7 +2124,7 @@
         '{LOC}': loc.name,
         '{ICAO}': loc.icao,
         '{RWY}': rwy,
-        '{RWY_WORDS}': digitsToAviation(rwy),
+        '{RWY_WORDS}': runwayToAviation(rwy),
         '{CROSS_RWY_WORDS}': digitsToAviation(((loc.runways && loc.runways[1]) ? loc.runways[1].split('/')[0] : (parseInt(rwy, 10) >= 18 ? '08' : '26'))),
         '{FREQ}': freqStr || loc.freq,
         '{ATIS}': state.env.atisLetter || 'C',
@@ -3013,9 +3014,23 @@
       }
       if (stLabel) stLabel.textContent = `${displayLoc.name} (${displayLoc.atisFreq})`;
       const infoEl = document.getElementById('atisInfoLetter');
-      if (infoEl) infoEl.textContent = state.env.atisLetter || 'C';
-      const windSpeech = state.env.windSpd === 0 ? 'Wind calm.' : `Wind ${digitsToAviation(String(state.env.windDir).padStart(3,'0'))} degrees ${state.env.windSpd} knots.`;
-      const txt = `${displayLoc.name} information ${PHONETIC_MAP[state.env.atisLetter] || 'Charlie'}. ${windSpeech} Runway ${digitsToAviation(state.env.activeRwy)}. QNH ${digitsToAviation(String(state.env.qnh))}.`;
+      if (infoEl) infoEl.textContent = (displayLoc.airspaceType === 'CTAF' || displayLoc.airspaceType === 'NO_CTAF') ? 'AW' : (state.env.atisLetter || 'C');
+      const isAwis = displayLoc.airspaceType === 'CTAF' || displayLoc.airspaceType === 'NO_CTAF';
+      const rwyHdg = (parseInt(state.env.activeRwy, 10) || 18) * 10;
+      const xwAngle = Math.abs(((state.env.windDir - rwyHdg + 540) % 360) - 180) * Math.PI / 180;
+      const xwKt = Math.round(Math.abs(Math.sin(xwAngle)) * (state.env.gustKt || state.env.windSpd));
+      const gustTxt = state.env.gustKt ? ` gusting ${state.env.gustKt} knots` : '';
+      const windSpeech = state.env.windSpd === 0
+        ? 'Wind calm.'
+        : `Wind ${digitsToAviation(String(state.env.windDir).padStart(3,'0'))} degrees ${state.env.windSpd} knots${gustTxt}.`;
+      const xwTxt = (!isAwis && xwKt >= 6) ? ` Maximum crosswind ${xwKt} knots.` : '';
+      const cctTxt = (!isAwis && getCircuitForRunway(displayLoc, state.env.activeRwy) === 'RH') ? ' Right-hand circuits.' : '';
+      const cloudTxt = state.env.cloud ? ` Cloud ${state.env.cloud}.` : '';
+      const opsTxt = state.env.opsNote ? ` ${state.env.opsNote}` : '';
+      const wxCore = `${windSpeech}${xwTxt} Visibility ${state.env.vis}.${cloudTxt} Temperature ${state.env.temp}, dewpoint ${state.env.dew}. QNH ${digitsToAviation(String(state.env.qnh))}.`;
+      const txt = isAwis
+        ? `${displayLoc.name} automated weather information service, time ${digitsToAviation(state.env.atisUtc)} UTC. ${wxCore}${opsTxt}`
+        : `${displayLoc.name} terminal information ${PHONETIC_MAP[state.env.atisLetter] || 'Charlie'}, time ${digitsToAviation(state.env.atisUtc)}. Runway ${runwayToAviation(state.env.activeRwy)} for arrivals and departures.${cctTxt} ${wxCore}${opsTxt} On first contact advise you have information ${PHONETIC_MAP[state.env.atisLetter] || 'Charlie'}.`;
       state.atis.currentText = txt;
       if (body) body.textContent = txt;
       panel.classList.remove('hidden');
@@ -3162,6 +3177,13 @@
     function digitsToAviation(str) {
       return String(str).replace(/[0-9]/g, d => ` ${DIGIT_WORDS[d]}`).trim();
     }
+    function runwayToAviation(rwy) {
+      const m = String(rwy || '').trim().toUpperCase().match(/^(\d{1,2})([LRC])?$/);
+      if (!m) return digitsToAviation(rwy);
+      const digits = digitsToAviation(m[1].padStart(2, '0'));
+      const side = m[2] === 'L' ? ' left' : m[2] === 'R' ? ' right' : m[2] === 'C' ? ' centre' : '';
+      return digits + side;
+    }
 
     // CASA AIP GEN 3.4 / AC 91-35 altitude/height phrasing (whole thousands & hundreds)
     function formatAltitudeSpeech(num) {
@@ -3198,6 +3220,9 @@
       s = s.replace(/\b(\d{1,2},\d{3})\b/g, (_, m) => formatAltitudeSpeech(m));
       // Convert decimal frequencies like "124.2" or "127.15" -> "one two four decimal two"
       s = s.replace(/\b(\d{3})\.(\d{1,3})\b/g, (_, whole, dec) => `${digitsToAviation(whole)} decimal ${digitsToAviation(dec)}`);
+      // Convert runway designators with L/R/C suffix (e.g. "runway 21L" -> "runway two one left")
+      s = s.replace(/\brunway\s+(\d{1,2})([LRC])\b/gi, (_, num, side) => `runway ${runwayToAviation(num + side)}`);
+      s = s.replace(/\b(zero|one|two|three|four|five|six|seven|eight|niner)\s+(zero|one|two|three|four|five|six|seven|eight|niner)([LRC])\b/gi, (_, d1, d2, side) => `${d1} ${d2} ${side.toUpperCase() === 'L' ? 'left' : side.toUpperCase() === 'R' ? 'right' : 'centre'}`);
       // Convert any remaining standalone integers (runways, headings, temps, speeds, QNH, squawk) digit-by-digit
       s = s.replace(/\b\d+\b/g, (m) => digitsToAviation(m));
       // Soften comma pacing for clean radio cadence
@@ -3565,8 +3590,9 @@
       });
       const drawEntries = [];
       Object.values(hdgGroups).forEach(group => {
+        group.sort((a, b) => a.b1.localeCompare(b.b1)); // L -> C -> R side-by-side
         group.forEach((item, gi) => {
-          const offset = (gi - (group.length - 1) / 2) * 26;
+          const offset = (gi - (group.length - 1) / 2) * 28;
           const isActive = item.b1.toUpperCase() === activeRwy || item.b2.toUpperCase() === activeRwy;
           drawEntries.push({ ...item, offset, isActive });
         });
@@ -3574,7 +3600,7 @@
       // Draw inactive runways first, then active runway on top
       drawEntries.sort((a, b) => Number(a.isActive) - Number(b.isActive)).forEach(item => {
         const bHdg = (parseInt(item.b1, 10) || 9) * 10;
-        const rad = ((bHdg + 90) * Math.PI) / 180;
+        const rad = (bHdg * Math.PI) / 180; // true perpendicular to canvas-rotated runway axis
         const ox = cx + Math.cos(rad) * item.offset;
         const oy = cy + Math.sin(rad) * item.offset;
         const len = Math.round(rwyScale * (item.isActive ? 1.0 : 0.84));
@@ -3637,7 +3663,35 @@
       const rawDir = Math.floor(Math.random() * 36) * 10;
       state.env.windDir = rawDir === 0 ? 360 : rawDir;              // Full 360° in 10° steps (010–360)
       state.env.windSpd = generateRealisticWindSpeed();
+      state.env.gustKt = (state.env.windSpd >= 15 && Math.random() < 0.65) ? state.env.windSpd + 4 + Math.floor(Math.random() * 6) : 0;
       state.env.qnh = 1006 + Math.floor(Math.random() * 20);
+      const tNow = new Date();
+      state.env.atisUtc = String(tNow.getUTCHours()).padStart(2, '0') + String(Math.floor(tNow.getUTCMinutes() / 5) * 5).padStart(2, '0');
+      state.env.temp = 12 + Math.floor(Math.random() * 19); // 12–30 °C realistic GA
+      state.env.dew = Math.max(4, state.env.temp - (4 + Math.floor(Math.random() * 12)));
+      const wxPool = [
+        { vis: 'CAVOK', cloud: '' },
+        { vis: 'greater than 10 kilometres', cloud: 'few at 3,500 feet' },
+        { vis: 'greater than 10 kilometres', cloud: 'scattered at 2,800 feet' },
+        { vis: 'greater than 10 kilometres', cloud: 'scattered at 4,500 feet' },
+        { vis: '8 kilometres', cloud: 'broken at 2,200 feet' },
+      ];
+      const wxPick = wxPool[Math.floor(Math.random() * wxPool.length)];
+      state.env.vis = wxPick.vis;
+      state.env.cloud = wxPick.cloud;
+      const opsPool = [
+        '',
+        'Birds in the vicinity of the aerodrome.',
+        'Work party operating adjacent to taxiway Bravo.',
+        'Expect visual approach.',
+        'Taxiway Alpha unavailable east of holding point.',
+        'Surface condition dry.',
+        'Light turbulence reported on final.',
+        'Helicopter training in progress on the apron side.',
+      ];
+      state.env.opsNote = loc.gliderOps
+        ? 'Gliding operations in progress, winch launch cable to 2,000 feet AGL.'
+        : opsPool[Math.floor(Math.random() * opsPool.length)];
       const letters = 'ABCDEFGHJKLMNPQRSTUV';
       state.env.atisLetter = loc.atisFreq ? letters[Math.floor(Math.random() * letters.length)] : '';
       state.env.activeRwy = state.env.windSpd <= 3 ? (loc.runway || '18') : pickBestIntoWindRunway(loc, state.env.windDir);
