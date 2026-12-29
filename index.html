@@ -3,7 +3,7 @@
 <!--
   =====================================================================
   CASA Radio Stack — Generic Airspace & Radiotelephony Trainer
-  Version : v3.3.3
+  Version : v3.3.4
   Build   : 2026-12-28
   Ref     : CASA Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4
   AIRAC   : ERSA 26 NOV 2026
@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.3.3" />
+  <meta name="app-version" content="v3.3.4" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.3.3) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.3.4) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.3.3</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.3.4</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1513,11 +1513,12 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.3.3',
+      version: 'v3.3.4',
       buildDate: '2026-12-29',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.3.4', date: '2026-12-29', notes: 'Restored History Score Trend chart (Chart.js, last 20 calls: Overall, Procedure, Technique), hid empty-state placeholders when calls exist, aligned Recent Transmissions table to all 6 columns, and populated Avg Procedure / Avg Technique stat cards.' },
         { ver: 'v3.3.3', date: '2026-12-29', notes: 'Audited and fixed scoring engine across all 44 scenarios: fixed matchesCallsign() truthy string bug, fixed checkPhoneticQuality() boolean check, normalized numeric rule tokens to aviation words, checked closing location at end of call, tightened turn/squawk/altitude/SARTIME/PAN PAN rules, and balanced GEN-D-CIRCUIT-BASE required weights to 100.' },
         { ver: 'v3.3.2', date: '2026-12-29', notes: 'Kept ATIS/AWIS service information cleared and hidden (station label prompts to tune COM 1, info letter —) until COM 1 Active is tuned to a published ATIS or AWIS frequency.' },
         { ver: 'v3.3.1', date: '2026-12-29', notes: 'Updated TTS pronunciation so CAVOK is spoken as "Cav oh kay".' },
@@ -4608,17 +4609,129 @@
 
     function renderHistoryView() {
       const tb = document.getElementById('historyTableBody');
-      const avgEl = document.getElementById('statAvgOverall');
+      const emptyRow = document.getElementById('historyEmptyRow');
+      const trendEmpty = document.getElementById('trendEmptyState');
+      const canvas = document.getElementById('trendChart');
       const cntEl = document.getElementById('statAttempts');
+      const avgEl = document.getElementById('statAvgOverall');
+      const procEl = document.getElementById('statAvgProc');
+      const techEl = document.getElementById('statAvgTech');
+
+      const hasEntries = historyLog.length > 0;
+      const avgOf = (key) => Math.round(historyLog.reduce((a, b) => a + (Number(b[key]) || 0), 0) / historyLog.length);
+
       if (cntEl) cntEl.textContent = String(historyLog.length);
-      if (avgEl) avgEl.textContent = historyLog.length ? `${Math.round(historyLog.reduce((a, b) => a + b.score, 0) / historyLog.length)}%` : '—';
+      if (avgEl) avgEl.textContent = hasEntries ? `${avgOf('score')}%` : '—';
+      if (procEl) procEl.textContent = hasEntries ? `${avgOf('procScore')}%` : '—';
+      if (techEl) techEl.textContent = hasEntries ? `${avgOf('techScore')}%` : '—';
+
+      if (emptyRow) emptyRow.classList.toggle('hidden', hasEntries);
+      if (trendEmpty) trendEmpty.classList.toggle('hidden', hasEntries);
+
       if (tb) {
-        tb.innerHTML = historyLog.slice().reverse().slice(0, 60).map(e => `<tr class="border-b border-slate-800/70 text-xs">
-          <td class="py-2 pr-2 font-mono text-slate-400">${new Date(e.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
-          <td class="py-2 pr-2">${escapeHtml(e.title)}</td>
-          <td class="py-2 pr-2 font-mono text-sky-300">${escapeHtml(e.category)}</td>
-          <td class="py-2 pr-2 font-mono font-bold ${e.score >= 80 ? 'text-emerald-300' : e.score >= 60 ? 'text-amber-300' : 'text-red-300'}">${e.score}%</td>
-        </tr>`).join('');
+        if (!hasEntries) {
+          tb.innerHTML = '';
+        } else {
+          tb.innerHTML = historyLog.slice().reverse().slice(0, 60).map(e => {
+            const overall = Number(e.score) || 0;
+            const proc = Number(e.procScore ?? overall);
+            const tech = Number(e.techScore ?? overall);
+            const timeStr = e.ts ? new Date(e.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
+            const scoreCls = overall >= 80 ? 'text-emerald-300' : overall >= 60 ? 'text-amber-300' : 'text-red-300';
+            return `<tr class="hover:bg-slate-800/30 text-xs transition-colors">
+              <td class="px-5 py-3 text-slate-200 font-medium">${escapeHtml(e.title || e.scenarioId || 'Call')}</td>
+              <td class="px-4 py-3 font-mono text-sky-300 whitespace-nowrap">${escapeHtml(e.category || '—')}</td>
+              <td class="px-4 py-3 text-right font-mono font-bold ${scoreCls}">${overall}%</td>
+              <td class="px-4 py-3 text-right font-mono text-sky-300">${proc}%</td>
+              <td class="px-4 py-3 text-right font-mono text-amber-300">${tech}%</td>
+              <td class="px-5 py-3 text-right font-mono text-slate-400 whitespace-nowrap">${timeStr}</td>
+            </tr>`;
+          }).join('');
+        }
+      }
+
+      if (canvas) {
+        if (state.trendChart) {
+          state.trendChart.destroy();
+          state.trendChart = null;
+        }
+        if (hasEntries && typeof Chart !== 'undefined') {
+          const recent = historyLog.slice(-20);
+          const labels = recent.map((e, i) => `#${historyLog.length - recent.length + i + 1}`);
+          state.trendChart = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: 'Overall',
+                  data: recent.map(e => Number(e.score) || 0),
+                  borderColor: '#34d399',
+                  backgroundColor: 'rgba(52, 211, 153, 0.12)',
+                  borderWidth: 2.5,
+                  tension: 0.3,
+                  fill: true,
+                  pointRadius: 3.5,
+                  pointBackgroundColor: '#34d399',
+                },
+                {
+                  label: 'Procedure',
+                  data: recent.map(e => Number(e.procScore ?? e.score) || 0),
+                  borderColor: '#38bdf8',
+                  borderWidth: 1.8,
+                  borderDash: [4, 3],
+                  tension: 0.3,
+                  fill: false,
+                  pointRadius: 2.5,
+                  pointBackgroundColor: '#38bdf8',
+                },
+                {
+                  label: 'Technique',
+                  data: recent.map(e => Number(e.techScore ?? e.score) || 0),
+                  borderColor: '#fbbf24',
+                  borderWidth: 1.8,
+                  borderDash: [2, 3],
+                  tension: 0.3,
+                  fill: false,
+                  pointRadius: 2.5,
+                  pointBackgroundColor: '#fbbf24',
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: {
+                  labels: { color: '#cbd5e1', font: { family: 'monospace', size: 11 }, boxWidth: 14 }
+                },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => {
+                      const idx = items[0]?.dataIndex ?? 0;
+                      const entry = recent[idx];
+                      return entry ? `${entry.title || entry.scenarioId}` : '';
+                    },
+                    label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y}%`,
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  ticks: { color: '#64748b', font: { family: 'monospace', size: 10 } },
+                  grid: { color: 'rgba(148, 163, 184, 0.08)' },
+                },
+                y: {
+                  min: 0,
+                  max: 100,
+                  ticks: { color: '#64748b', font: { family: 'monospace', size: 10 }, callback: v => `${v}%` },
+                  grid: { color: 'rgba(148, 163, 184, 0.12)' },
+                },
+              },
+            },
+          });
+        }
       }
     }
 
