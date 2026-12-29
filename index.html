@@ -3,7 +3,7 @@
 <!--
   =====================================================================
   CASA Radio Stack — Generic Airspace & Radiotelephony Trainer
-  Version : v3.0.0
+  Version : v3.3.3
   Build   : 2026-12-28
   Ref     : CASA Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4
   AIRAC   : ERSA 26 NOV 2026
@@ -26,11 +26,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="v3.3.2" />
+  <meta name="app-version" content="v3.3.3" />
   <meta name="app-build" content="2026-12-28" />
   <meta name="ersa-cycle" content="ERSA 26 NOV 2026" />
   <meta name="casa-ref" content="AC 91-35 v1.1" />
-  <title>CASA CPL Radiotelephony Trainer (v3.3.2) — Australian Commercial Radio Practice</title>
+  <title>CASA CPL Radiotelephony Trainer (v3.3.3) — Australian Commercial Radio Practice</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -240,7 +240,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="font-bold text-sm sm:text-base tracking-wider uppercase text-amber-300 truncate">CASA Radio Stack</span>
-            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.3.2</button>
+            <button id="headerVersionBtn" type="button" title="View version & changelog" class="shrink-0 px-1.5 py-0.5 rounded border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-[10px] font-mono font-semibold text-amber-300 transition-colors">v3.3.3</button>
           </div>
           <div class="text-[11px] text-slate-400 hidden sm:block truncate">CPL Standard · AC 91-35 / AIP GEN 3.4 · SA</div>
         </div>
@@ -1513,11 +1513,14 @@
     // 1. VERSION, CONSTANTS & DEFAULT AIRFIELDS
     // =========================================================================
     const APP_VERSION = {
-      version: 'v3.3.2',
-      buildDate: '2026-12-28',
+      version: 'v3.3.3',
+      buildDate: '2026-12-29',
       ersaCycle: 'ERSA 26 NOV 2026',
       casaRef: 'Multi-Part AC 64.B-02 / AC 91-35 v1.1 · AIP GEN 3.4',
       changelog: [
+        { ver: 'v3.3.3', date: '2026-12-29', notes: 'Audited and fixed scoring engine across all 44 scenarios: fixed matchesCallsign() truthy string bug, fixed checkPhoneticQuality() boolean check, normalized numeric rule tokens to aviation words, checked closing location at end of call, tightened turn/squawk/altitude/SARTIME/PAN PAN rules, and balanced GEN-D-CIRCUIT-BASE required weights to 100.' },
+        { ver: 'v3.3.2', date: '2026-12-29', notes: 'Kept ATIS/AWIS service information cleared and hidden (station label prompts to tune COM 1, info letter —) until COM 1 Active is tuned to a published ATIS or AWIS frequency.' },
+        { ver: 'v3.3.1', date: '2026-12-29', notes: 'Updated TTS pronunciation so CAVOK is spoken as "Cav oh kay".' },
         { ver: 'v3.3.0', date: '2026-12-29', notes: 'Completely redesigned tactical MFD diagrams: runway-aligned aircraft positions & headings, true LH/RH circuit pattern overlays, apron & amber holding-point markers, backtrack/go-around/final vectors, and dedicated En Route radar (range rings, traffic diamond, weather cell deviation) and Emergency diversion views.' },
         { ver: 'v3.2.2', date: '2026-12-29', notes: 'Fixed repeated Chrome microphone permission prompts on every PTT press by caching the audio meter stream across transmissions and only opening getUserMedia when already permitted (graceful TX meter fallback otherwise).' },
         { ver: 'v3.2.0', date: '2026-12-29', notes: 'Chained ATIS/AWIS loop via speech onend (never cuts off mid-broadcast; lights COPIED green on completion). Restored live MOD audio level meter. Added dedicated Aircraft Configuration and Airfield & Weather panels above Scenarios. Fixed all SSR transponder keypad/mode buttons (0–7, STBY/ON/ALT, VFR, IDENT, CLR) and added ATC incorrect-squawk detection.' },
@@ -2511,7 +2514,7 @@
            rules: [
              mkRule('clr', 'Cleared for takeoff', 40, ['cleared for takeoff', 'cleared takeoff'], 'Mandatory takeoff clearance readback.'),
              mkRule('rwy', 'Runway number', 25, ['runway {RWY}', '{RWY_WORDS}', '{RWY}'], 'Include runway number.'),
-             mkRule('turn', 'Departure turn instruction', 20, ['left', 'right'], 'Read back turn direction.'),
+             mkRule('turn', 'Departure turn instruction (left)', 20, ['left turn', 'turn left', 'make left', 'making left'], 'Read back the instructed left turn.'),
              mkRule('cs', 'Callsign', 15, ['callsign'], 'End with callsign.'),
            ] },
         { id: 'GEN-D-CIRCUIT-BASE', category: 'Class D', freqKey: 'twr', station: 'Tower', mapMode: 'base',
@@ -2521,10 +2524,10 @@
            modelCall: `${L} Tower, ${CSP}, base runway ${RW}, touch and go.`,
            reply: `${CS}, runway ${R}, cleared touch and go.`,
            rules: [
-             mkRule('addr', 'Tower address', 10, ['tower', '{LOC}'], 'Address Tower (optional after comms established).', false),
+             mkRule('addr', 'Tower address', 0, ['tower', '{LOC}'], 'Address Tower (optional after comms established).', false),
              mkRule('cs', 'Callsign', 25, ['callsign'], 'State callsign.'),
-             mkRule('base', 'Base leg', 30, ['base'], 'Report base.'),
-             mkRule('rwy', 'Runway number', 15, ['runway {RWY}', '{RWY_WORDS}', '{RWY}'], 'State runway.'),
+             mkRule('base', 'Base leg', 35, ['base'], 'Report base.'),
+             mkRule('rwy', 'Runway number', 20, ['runway {RWY}', '{RWY_WORDS}', '{RWY}'], 'State runway.'),
              mkRule('intent', 'Touch-and-go / full stop', 20, ['touch and go', 'full stop', 'stop'], 'State landing intent.'),
            ] },
         { id: 'GEN-D-VACATE', category: 'Class D', freqKey: 'gnd', station: 'Ground', mapMode: 'clear',
@@ -2601,8 +2604,8 @@
            reply: `${CS}, readback correct, contact Ground when ready to taxi.`,
            rules: [
              mkRule('clr', 'Cleared to / route', 30, ['cleared', '{LANDMARK}', 'radar', 'vectors'], 'Read back clearance limit & route.'),
-             mkRule('alt', 'Maintain altitude', 25, ['maintain', '{ALT}', 'feet'], 'Read back assigned altitude.'),
-             mkRule('sq', 'Squawk code', 30, ['squawk', '{SQUAWK}', '{SQUAWK_WORDS}'], 'Read back transponder code.'),
+             mkRule('alt', 'Maintain altitude', 25, ['{ALT}'], 'Read back the assigned altitude.'),
+             mkRule('sq', 'Squawk code', 30, ['{SQUAWK_WORDS}', '{SQUAWK}'], 'Read back the assigned transponder code.'),
              mkRule('cs', 'Callsign', 15, ['callsign'], 'End with callsign.'),
            ] },
         { id: 'GEN-C-GND-TAXI', category: 'Class C', freqKey: 'gnd', station: 'Ground', mapMode: 'taxi',
@@ -2742,7 +2745,7 @@
            rules: [
              mkRule('addr', 'Centre address', 20, ['{FIA}', 'centre'], 'Call Centre.'),
              mkRule('cs', 'Callsign', 25, ['callsign'], 'State callsign.'),
-             mkRule('sartime', '"SARTIME details" phrase', 55, ['sartime details', 'sartime'], 'Use exact phrase "SARTIME details" before giving the amended time.'),
+             mkRule('sartime', '"SARTIME details" phrase', 55, ['sartime details'], 'Use exact phrase "SARTIME details" before giving the amended time.'),
            ] },
         { id: 'GEN-ENR-SARTIME-CANCEL', category: 'En Route', freqKey: 'fia', station: '{FIA}', mapMode: 'clear',
            title: `{FIA} — Cancel SARTIME by Radio`,
@@ -2779,7 +2782,7 @@
            modelCall: `PAN PAN, PAN PAN, PAN PAN, ${L} traffic, ${CSP}, ${T}, rough running engine, five miles east at {ALT}, diverting to ${L} runway ${RW}, POB {POB}.`,
            reply: `${CS}, copied PAN PAN, we are clear of the circuit at ${L} for you.`,
            rules: [
-             mkRule('pan', 'PAN PAN x3', 25, ['pan pan pan', 'pan pan'], 'Repeat PAN PAN three times.'),
+             mkRule('pan', 'PAN PAN x3', 25, ['pan pan pan pan pan pan'], 'Repeat PAN PAN three times.'),
              mkRule('cs', 'Callsign', 15, ['callsign'], 'State callsign.'),
              mkRule('nature', 'Nature of urgency', 20, ['rough', 'engine', 'vibration', 'oil'], 'State problem.'),
              mkRule('pos', 'Position & altitude', 15, ['miles', '{LOC}', '{ALT}'], 'Give position/level.'),
@@ -2882,18 +2885,24 @@
         if (!norm) {
           passed = false;
         } else if (rule.tokens.includes('callsign')) {
-          passed = matchesCallsign(cleanRaw, cfg.callsign, true);
+          passed = matchesCallsign(cleanRaw, cfg.callsign, true) === 'full';
         } else if (rule.tokens.includes('type')) {
           const tLow = (cfg.aircraftType || '').toLowerCase();
           passed = hasAnyPattern(norm, [tLow, tLow.split(' ')[0], 'sportcruiser', 'cessna', 'piper', 'warrior', 'archer', 'skyhawk', 'bristell', 'sling', 'c172', 'c152', 'pa28', 'rv', 'cirrus']);
+        } else if (rule.id === 'addr_close') {
+          const words = norm.split(/\s+/).filter(Boolean);
+          const locWords = locNameNorm.split(/\s+/).filter(Boolean).length || 1;
+          const tail = words.slice(-(locWords + 3)).join(' ');
+          passed = words.length >= (locWords + 2) && (tail.includes(locNameNorm) || (locNameNorm.length >= 4 && matchesLocationLoose(tail, scenario.loc.name)));
         } else {
           passed = rule.tokens.some(tok => {
             const tn = normalizeText(tok);
-            if (!tn) return false;
-            if (tn.includes(locNameNorm) && locNameNorm.length >= 4) {
+            const tnWords = normalizeText(convertDigitsToAviationWords(tok));
+            if (!tn && !tnWords) return false;
+            if (tn && tn.includes(locNameNorm) && locNameNorm.length >= 4) {
               return matchesLocationLoose(norm, scenario.loc.name);
             }
-            return norm.includes(tn);
+            return (tnWords && norm.includes(tnWords)) || (tn && norm.includes(tn));
           });
         }
         if (passed) earnedWeight += weight;
@@ -2926,9 +2935,9 @@
 
       // Skip phonetic collapse deduction when browser STT auto-collapsed spoken phonetics
       const sttCollapsed = state.lastTxFromVoice && callsignLooksSttCollapsed(rawText, cfg.callsign);
-      if (!sttCollapsed && matchesCallsign(cleanRaw, cfg.callsign, true)) {
-        const pq = checkPhoneticQuality(cleanRaw, cfg.callsign);
-        if (!pq.ok) { techScore -= 2; techChecks.push({ ok: false, text: 'Use standard phonetic alphabet for callsign' }); }
+      if (!sttCollapsed && matchesCallsign(cleanRaw, cfg.callsign, true) === 'full') {
+        const pqOk = checkPhoneticQuality(cleanRaw, cfg.callsign);
+        if (!pqOk) { techScore -= 2; techChecks.push({ ok: false, text: 'Use standard phonetic alphabet for callsign' }); }
         else techChecks.push({ ok: true, text: 'Standard phonetic callsign' });
       } else if (sttCollapsed) {
         techChecks.push({ ok: true, text: 'Phonetic callsign accepted (STT auto-formatted)' });
